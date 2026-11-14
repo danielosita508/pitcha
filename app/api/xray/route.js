@@ -72,17 +72,101 @@ Return ONLY a JSON object with this exact shape:
     { "title": "Team", "bullets": ["Bullet 1", "Bullet 2"] },
     { "title": "Roadmap", "bullets": ["Bullet 1", "Bullet 2"] },
     { "title": "Ask", "bullets": ["Bullet 1", "Bullet 2"] }
-  ]
+  ],
+  "financialModel": {
+    "recommendedModel": "Subscription | One-Time | Usage-Based",
+    "tiers": [
+      {
+        "name": "Starter",
+        "priceUsd": 5,
+        "priceNgn": 7500,
+        "billingCycle": "month",
+        "features": ["Feature 1", "Feature 2"]
+      },
+      {
+        "name": "Pro",
+        "priceUsd": 25,
+        "priceNgn": 37500,
+        "billingCycle": "month",
+        "features": ["Everything in Starter", "Advanced Analytics", "Priority Support"]
+      }
+    ],
+    "unitEconomics": {
+      "estimatedCacUsd": 15,
+      "estimatedLtvUsd": 95,
+      "grossMarginPct": 75,
+      "breakEvenUsers": 350
+    },
+    "month12ProjectionUsd": 45000
+  }
 }
 
 CRITICAL RULES:
 - "slideOutline" MUST contain EXACTLY 10 slides in the order shown: Problem, Solution, Market, Product, Demo, Business Model, Competition, Team, Roadmap, Ask.
 - Each slide must have 2 to 3 concise bullet points.
 - "problemScore" must be a number from 0 to 10.
+- "financialModel" must provide realistic unit economics and pricing tiers calibrated for ${market.name} (${market.currency}).
 `;
 
     // 5. Call Gemini using shared helper
     const analysis = await generateJSON(prompt, systemInstruction);
+
+    // Ensure financialModel structure has safe fallbacks
+    if (!analysis.financialModel || typeof analysis.financialModel !== "object") {
+      analysis.financialModel = {
+        recommendedModel: "Subscription",
+        tiers: [
+          {
+            name: "Starter",
+            priceUsd: 5,
+            priceNgn: 7500,
+            billingCycle: "month",
+            features: ["Core Access", "Basic Analytics", "Community Support"],
+          },
+          {
+            name: "Pro Growth",
+            priceUsd: 25,
+            priceNgn: 37500,
+            billingCycle: "month",
+            features: ["Unlimited Usage", "Priority Processing", "API Access"],
+          },
+        ],
+        unitEconomics: {
+          estimatedCacUsd: 15,
+          estimatedLtvUsd: 95,
+          grossMarginPct: 75,
+          breakEvenUsers: 350,
+        },
+        month12ProjectionUsd: 45000,
+      };
+    } else {
+      if (!Array.isArray(analysis.financialModel.tiers) || analysis.financialModel.tiers.length === 0) {
+        analysis.financialModel.tiers = [
+          {
+            name: "Starter",
+            priceUsd: 5,
+            priceNgn: 7500,
+            billingCycle: "month",
+            features: ["Core Features", "Community Support"],
+          },
+          {
+            name: "Pro",
+            priceUsd: 25,
+            priceNgn: 37500,
+            billingCycle: "month",
+            features: ["Advanced Features", "Priority SLA"],
+          },
+        ];
+      }
+      if (!analysis.financialModel.unitEconomics || typeof analysis.financialModel.unitEconomics !== "object") {
+        analysis.financialModel.unitEconomics = {
+          estimatedCacUsd: 15,
+          estimatedLtvUsd: 95,
+          grossMarginPct: 75,
+          breakEvenUsers: 350,
+        };
+      }
+    }
 
     // 6. Return parsed analysis
     return Response.json(analysis, { status: 200 });

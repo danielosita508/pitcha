@@ -2,12 +2,15 @@
 
 import { useState, useEffect } from "react";
 import { usePollar } from "@pollar/react";
+import PollarWalletBar from "@/components/PollarWalletBar";
 import Navbar from "@/components/Navbar";
 import IdeaInput from "@/components/IdeaInput";
 import XRayResults from "@/components/XRayResults";
+import FinancialSimulator from "@/components/FinancialSimulator";
 import JudgeSimulator from "@/components/JudgeSimulator";
 import DemoTimeline from "@/components/DemoTimeline";
 import PricingSection from "@/components/PricingSection";
+import PollarLedgerCard from "@/components/PollarLedgerCard";
 import CinematicBackground from "@/components/CinematicBackground";
 import { XRaySkeleton } from "@/components/LoadingSkeletons";
 import Toast from "@/components/Toast";
@@ -84,17 +87,17 @@ export default function Home() {
       }
 
       const merchantAddress =
-        process.env.NEXT_PUBLIC_POLLAR_MERCHANT_ADDRESS || wallet.address;
+        process.env.NEXT_PUBLIC_POLLAR_MERCHANT_ADDRESS || wallet?.address;
 
       const balances = walletBalance?.data?.balances || [];
       const usdcAsset = balances.find((b) => b.code?.toUpperCase() === "USDC");
       const usdcAvailable = parseFloat(usdcAsset?.available || usdcAsset?.balance || "0");
 
       const USDC_TESTNET_ISSUER =
-        usdcAsset?.issuer || "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
+        "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
 
       let txAsset;
-      let txAmount = "5.0000000";
+      let txAmount = "5.00";
 
       if (preferAsset === "xlm" || usdcAvailable < 5) {
         // Fallback: 5 native XLM
@@ -228,6 +231,9 @@ export default function Home() {
         />
       )}
 
+      {/* Pollar Embedded Stellar Wallet Bar */}
+      <PollarWalletBar />
+
       {/* Top Navigation */}
       <Navbar
         isPro={isPro}
@@ -238,27 +244,8 @@ export default function Home() {
 
       {/* Main Container */}
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col gap-12 sm:gap-16 relative z-10">
-        {/* On-Chain Verification Banner if Stellar Tx exists */}
-        {stellarTxHash && (
-          <div className="w-full glass-panel border border-emerald-500/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-glow-emerald">
-            <div className="flex items-center gap-2.5 text-xs text-emerald-300">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>
-                <strong>Verified Stellar Testnet Tx:</strong>{" "}
-                <span className="font-mono">{stellarTxHash.slice(0, 16)}...{stellarTxHash.slice(-12)}</span>
-              </span>
-            </div>
-            <a
-              href={`https://stellar.expert/explorer/testnet/tx/${stellarTxHash}`}
-              target="_blank"
-              rel="noreferrer"
-              className="text-xs font-outfit font-bold text-cyan-400 hover:text-cyan-300 underline flex items-center gap-1"
-            >
-              <span>View on Stellar Expert Explorer</span>
-              <span>↗</span>
-            </a>
-          </div>
-        )}
+        {/* Compact Pollar On-Chain Ledger */}
+        <PollarLedgerCard stellarTxHash={stellarTxHash} />
 
         {/* Hero Header */}
         <section className="text-center max-w-3xl mx-auto flex flex-col items-center gap-4">
@@ -296,13 +283,29 @@ export default function Home() {
 
         {/* 2. Idea X-Ray Results */}
         {!isLoadingXray && xrayResult && (
-          <XRayResults
-            data={xrayResult}
-            idea={idea}
-            isPro={isPro}
-            onUpgradeClick={() => handlePollarPayment("usdc")}
-            demoScriptData={savedDemoScript}
-          />
+          <>
+            <XRayResults
+              data={xrayResult}
+              idea={idea}
+              isPro={isPro}
+              onUpgradeClick={() => handlePollarPayment("usdc")}
+              demoScriptData={savedDemoScript}
+            />
+
+            {/* AI Financial Co-Founder: Unit Economics & Tier Checkout */}
+            <FinancialSimulator
+              financialModel={xrayResult.financialModel}
+              currencySymbol={
+                market === "nigeria"
+                  ? "₦"
+                  : market === "kenya"
+                  ? "KSh "
+                  : market === "india"
+                  ? "₹"
+                  : "$"
+              }
+            />
+          </>
         )}
 
         {/* 3. AI Judge Simulator Arena */}
