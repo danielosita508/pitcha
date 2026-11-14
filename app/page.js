@@ -83,7 +83,7 @@ export default function Home() {
       if (refreshWalletBalance) {
         try {
           await refreshWalletBalance();
-        } catch {}
+        } catch { }
       }
 
       const merchantAddress =
@@ -218,8 +218,8 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-[#030712] text-slate-100 flex flex-col font-sans selection:bg-emerald-500 selection:text-slate-950 relative overflow-hidden">
-      {/* Cinematic Aurora Background */}
+    <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-emerald-100 selection:text-emerald-900 relative overflow-hidden">
+      {/* Cinematic Luminous Background */}
       <CinematicBackground />
 
       {/* Toast notifications */}
@@ -249,18 +249,18 @@ export default function Home() {
 
         {/* Hero Header */}
         <section className="text-center max-w-3xl mx-auto flex flex-col items-center gap-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-outfit font-bold bg-slate-900/90 border border-white/10 text-emerald-400 shadow-glow-emerald">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-outfit font-bold bg-emerald-50 border border-emerald-300 text-emerald-800 shadow-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping" />
             <span>Built for African Startup Founders & Hackathon Competitors</span>
           </div>
 
-          <h1 className="font-outfit text-4xl sm:text-6xl font-black tracking-tight text-white leading-tight">
-            Your <span className="bg-gradient-to-r from-indigo-400 via-cyan-400 to-indigo-300 bg-clip-text text-transparent">AI Co-founder</span>,{" "}
-            <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-200 bg-clip-text text-transparent">AI Judge</span> &{" "}
-            <span className="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-200 bg-clip-text text-transparent">AI Salesman</span> in One.
+          <h1 className="font-outfit text-4xl sm:text-6xl font-black tracking-tight text-slate-900 leading-tight">
+            Your <span className="bg-gradient-to-r from-indigo-600 via-cyan-600 to-indigo-700 bg-clip-text text-transparent">AI Co-founder</span>,{" "}
+            <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 bg-clip-text text-transparent">AI Judge</span> &{" "}
+            <span className="bg-gradient-to-r from-amber-600 via-orange-500 to-amber-700 bg-clip-text text-transparent">AI Salesman</span> in One.
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed font-sans">
+          <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed font-sans">
             Stop pitching unvalidated buzzwords. Tear your startup idea apart with honest African market scrutiny, face 3 ruthless AI judges, and craft a 60-second winning stage pitch.
           </p>
         </section>
@@ -299,10 +299,10 @@ export default function Home() {
                 market === "nigeria"
                   ? "₦"
                   : market === "kenya"
-                  ? "KSh "
-                  : market === "india"
-                  ? "₹"
-                  : "$"
+                    ? "KSh "
+                    : market === "india"
+                      ? "₹"
+                      : "$"
               }
             />
           </>
@@ -341,10 +341,10 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="w-full border-t border-white/[0.08] bg-[#030712]/60 py-8 px-4 text-center text-xs text-slate-500 relative z-10">
+      <footer className="w-full border-t border-slate-200 bg-slate-50 py-8 px-4 text-center text-xs text-slate-500 relative z-10">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <p>© 2026 Pitcha. Engineered for African tech builders on Stellar Testnet.</p>
-          <div className="flex items-center gap-4 text-slate-400">
+          <div className="flex items-center gap-4 text-slate-500">
             <span>Powered by Google Gemini 2.5 Flash & Pollar</span>
           </div>
         </div>

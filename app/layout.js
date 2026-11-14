@@ -24,8 +24,8 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#030712] text-slate-100">
-        <Suspense fallback={<div className="min-h-screen bg-[#030712]" />}>
+      <body className="min-h-full flex flex-col bg-white text-slate-900 selection:bg-emerald-100 selection:text-emerald-900">
+        <Suspense fallback={<div className="min-h-screen bg-white" />}>
           <Providers>{children}</Providers>
         </Suspense>
       </body>

@@ -6,7 +6,7 @@ import DeckPresenter from "./DeckPresenter";
 import TeleprompterModal from "./TeleprompterModal";
 import { generateDeckPDF } from "@/lib/deckPdf";
 
-// Displays the complete Idea X-Ray analysis with cinema-grade cards and stage tools
+// Displays the complete Idea X-Ray analysis with clean light-theme cards and stage tools
 export default function XRayResults({
   data,
   idea = "",
@@ -61,23 +61,23 @@ export default function XRayResults({
 
   return (
     <section className="w-full flex flex-col gap-8 animate-fadeIn">
-      {/* Section Header with glowing subtitle */}
-      <div className="flex flex-col gap-1.5 border-b border-white/[0.08] pb-5">
+      {/* Section Header */}
+      <div className="flex flex-col gap-1.5 border-b border-slate-200 pb-5">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+          <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-300 flex items-center justify-center text-emerald-700">
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <circle cx="11" cy="11" r="8" />
               <path d="m21 21-4.3-4.3" />
             </svg>
           </div>
-          <h2 className="font-outfit text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h2 className="font-outfit text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Idea X-Ray Breakdown
           </h2>
-          <span className="text-xs font-outfit font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full shadow-glow-emerald">
+          <span className="text-xs font-outfit font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 px-3 py-1 rounded-full shadow-xs">
             Live Diagnostics
           </span>
         </div>
-        <p className="text-xs sm:text-sm text-slate-400">
+        <p className="text-xs sm:text-sm text-slate-600">
           Unfiltered viability assessment, local competitor gap analysis, and 10-slide investor outline.
         </p>
       </div>
@@ -86,279 +86,257 @@ export default function XRayResults({
       <ProblemScoreGauge score={problemScore} />
 
       {/* 2. Market Size & African Context */}
-      <div className="glass-panel glass-panel-hover rounded-3xl p-6 sm:p-7 shadow-xl relative overflow-hidden">
+      <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-slate-200 relative overflow-hidden">
         <div className="flex items-center gap-2.5 mb-3">
-          <div className="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+          <div className="w-8 h-8 rounded-xl bg-cyan-50 border border-cyan-200 flex items-center justify-center text-cyan-700">
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
               <line x1="2" y1="12" x2="22" y2="12" />
               <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
             </svg>
           </div>
-          <h3 className="font-outfit text-lg font-bold text-white tracking-tight">
+          <h3 className="font-outfit text-lg font-bold text-slate-900 tracking-tight">
             Market Size & African Local Context
           </h3>
         </div>
-        <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-sans">
-          {marketSize || "Market context analysis unavailable."}
+        <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-sans">
+          {marketSize}
         </p>
       </div>
 
-      {/* 3. Brutal Flaw vs Concrete Pivot (Cinematic Split Screen) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Fatal Flaw / Weakness */}
-        <div className="relative rounded-3xl p-6 sm:p-7 bg-gradient-to-b from-rose-950/40 to-slate-950/80 border border-rose-500/40 shadow-xl flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-rose-400 mb-3 font-outfit font-bold text-xs uppercase tracking-wider">
-              <svg className="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-                <line x1="12" y1="9" x2="12" y2="13" />
-                <line x1="12" y1="17" x2="12.01" y2="17" />
-              </svg>
-              <span>Fatal Blindspot / Flaw</span>
-            </div>
-            <p className="text-sm sm:text-base text-slate-200 leading-relaxed font-sans">
-              {weakness || "No fatal flaw identified."}
-            </p>
+      {/* 3. Competitor Analysis & Market Gaps */}
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-2">
+          <div className="w-6 h-6 rounded-md bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-700">
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polygon points="12 2 2 7 12 12 22 7 12 2" />
+              <polyline points="2 17 12 22 22 17" />
+              <polyline points="2 12 12 17 22 12" />
+            </svg>
           </div>
-          <div className="mt-6 pt-3 border-t border-rose-500/20 text-xs text-rose-300/80 font-medium">
-            Address this proactively before the judges exploit it on stage.
-          </div>
+          <h3 className="font-outfit text-base sm:text-lg font-bold text-slate-900">
+            Competitor Analysis & Where They Fail
+          </h3>
         </div>
 
-        {/* Concrete Pivot / Suggestion */}
-        <div className="relative rounded-3xl p-6 sm:p-7 bg-gradient-to-b from-emerald-950/40 to-slate-950/80 border border-emerald-500/40 shadow-xl flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-emerald-400 mb-3 font-outfit font-bold text-xs uppercase tracking-wider">
-              <svg className="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-              </svg>
-              <span>10x Unfair Advantage Pivot</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {competitors && competitors.length > 0 ? (
+            competitors.map((comp, idx) => (
+              <div
+                key={idx}
+                className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col gap-2 hover:border-slate-300 transition"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-outfit text-sm font-extrabold text-slate-900">
+                    {comp.name || `Competitor ${idx + 1}`}
+                  </span>
+                  <span className="text-[10px] font-mono uppercase bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full font-bold">
+                    Market Gap
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
+                  {comp.gap}
+                </p>
+              </div>
+            ))
+          ) : (
+            <div className="col-span-2 text-xs text-slate-500 italic p-4 bg-white rounded-2xl border border-slate-200">
+              No direct competitors indexed.
             </div>
-            <p className="text-sm sm:text-base text-slate-200 leading-relaxed font-sans">
-              {suggestion || "No pivot suggestion provided."}
-            </p>
-          </div>
-          <div className="mt-6 pt-3 border-t border-emerald-500/20 text-xs text-emerald-300/80 font-medium">
-            Turn local friction into your unfair competitive moat.
-          </div>
+          )}
         </div>
       </div>
 
-      {/* 4. Competitor Landscape */}
-      {competitors && competitors.length > 0 && (
-        <div className="glass-panel rounded-3xl p-6 sm:p-7 shadow-xl">
-          <div className="flex items-center gap-2.5 mb-5">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg>
+      {/* 4. Fatal Weakness vs Strategic Suggestion (Side-by-Side) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Fatal Weakness Alert Card */}
+        <div className="rounded-3xl p-6 sm:p-7 bg-rose-50/70 border-2 border-rose-200 shadow-sm flex flex-col gap-3 relative overflow-hidden">
+          <div className="flex items-center gap-2 text-rose-800">
+            <div className="w-8 h-8 rounded-xl bg-rose-100 flex items-center justify-center font-bold text-sm">
+              ⚠️
             </div>
-            <h3 className="font-outfit text-lg font-bold text-white tracking-tight">
-              Competitor Landscape & Market Vulnerabilities
+            <h3 className="font-outfit text-base sm:text-lg font-black tracking-tight">
+              Fatal Flaw & Execution Risk
             </h3>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {competitors.map((comp, idx) => (
-              <div
-                key={idx}
-                className="bg-slate-900/70 border border-white/[0.08] rounded-2xl p-4 sm:p-5 flex flex-col gap-2 hover:border-amber-500/40 transition-colors"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-outfit font-bold text-white text-sm sm:text-base">
-                    {comp.name || `Competitor ${idx + 1}`}
-                  </span>
-                  <span className="text-[10px] font-outfit uppercase font-extrabold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
-                    The Gap
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
-                  {comp.gap || "Missing specific gap analysis."}
-                </p>
-              </div>
-            ))}
-          </div>
+          <p className="text-xs sm:text-sm text-rose-900 leading-relaxed font-sans">
+            {weakness}
+          </p>
         </div>
-      )}
 
-      {/* 5. 60-Second Pitch Script (Soundstage Teleprompter Card) */}
-      <div className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-b from-indigo-950/30 via-slate-950/70 to-slate-950 border border-indigo-500/40 shadow-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-5 pb-4 border-b border-white/[0.08]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 shadow-glow-indigo">
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                <line x1="12" y1="19" x2="12" y2="22" />
-              </svg>
+        {/* Concrete Pivot Suggestion Card */}
+        <div className="rounded-3xl p-6 sm:p-7 bg-emerald-50/70 border-2 border-emerald-200 shadow-sm flex flex-col gap-3 relative overflow-hidden">
+          <div className="flex items-center gap-2 text-emerald-800">
+            <div className="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center font-bold text-sm">
+              💡
             </div>
-            <div>
-              <h3 className="font-outfit text-lg font-bold text-white">
-                60-Second Stage Pitch Script
-              </h3>
-              <p className="text-xs text-slate-400">
-                Spoken-word cadence with an African market hook.
-              </p>
-            </div>
+            <h3 className="font-outfit text-base sm:text-lg font-black tracking-tight">
+              10x Strategic Market Pivot
+            </h3>
+          </div>
+          <p className="text-xs sm:text-sm text-emerald-900 leading-relaxed font-sans">
+            {suggestion}
+          </p>
+        </div>
+      </div>
+
+      {/* 5. 60-Second Pitch Script Teleprompter Card */}
+      <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-slate-200 relative overflow-hidden flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2">
+            <span className="font-outfit text-base sm:text-lg font-bold text-slate-900">
+              🎙️ 60-Second Spoken Pitch Script
+            </span>
+            <span className="text-[11px] font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full border border-slate-200">
+              ~60 sec read
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <span className="text-xs font-mono bg-slate-900 text-slate-300 px-3 py-1.5 rounded-xl border border-white/[0.08]">
-              ⏱️ ~60s | {pitchScript.split(" ").length} words
-            </span>
-
-            {/* Launch Teleprompter Studio */}
+          <div className="flex items-center gap-2">
             <button
-              type="button"
               onClick={() => setIsPrompterOpen(true)}
-              className="text-xs font-outfit font-extrabold bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white shadow-glow-indigo px-4 py-2 rounded-xl transition-all duration-200 hover:scale-[1.03] active:scale-95 flex items-center gap-2"
+              className="text-xs font-outfit font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
-              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <polygon points="5 3 19 12 5 21 5 3" />
-              </svg>
-              <span>Launch Studio</span>
+              <span>⏱️ Full Teleprompter Mode</span>
             </button>
 
             <button
               onClick={handleCopyScript}
-              className="text-xs font-outfit font-bold bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl border border-white/10 transition active:scale-95 flex items-center gap-1.5"
+              className="text-xs font-outfit font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
-              <span>{copied ? "✓ Copied!" : "📋 Copy"}</span>
+              {copied ? (
+                <>
+                  <span className="text-emerald-600 font-bold">✓ Copied</span>
+                </>
+              ) : (
+                <>
+                  <svg className="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span>Copy Script</span>
+                </>
+              )}
             </button>
           </div>
         </div>
 
-        {/* Script text block */}
-        <div className="bg-[#030712]/90 border border-white/[0.08] rounded-2xl p-5 sm:p-6 font-sans text-sm sm:text-base text-slate-100 leading-relaxed italic whitespace-pre-line shadow-inner">
+        <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 font-sans text-sm sm:text-base text-slate-800 leading-relaxed italic">
           &ldquo;{pitchScript}&rdquo;
         </div>
       </div>
 
-      {/* 6. 10-Slide Deck Outline */}
-      {slideOutline && slideOutline.length > 0 && (
-        <div className="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl">
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-white/[0.08]">
-            <div>
-              <h3 className="font-outfit text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-                    <line x1="8" y1="21" x2="16" y2="21" />
-                    <line x1="12" y1="17" x2="12" y2="21" />
-                  </svg>
-                </div>
-                <span>10-Slide Investor Deck Blueprint</span>
-              </h3>
-              <p className="text-xs text-slate-400 mt-1">
-                The battle-tested 10-slide sequence designed for winning hackathon presentations.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <span className="text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-full">
-                {slideOutline.length} Slides
+      {/* 6. 10-Slide Investor Deck Outline Grid */}
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="font-outfit text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span>📊 10-Slide Investor Deck Blueprint</span>
+              <span className="text-xs font-mono font-normal text-slate-500">
+                (Click any card to expand)
               </span>
-
-              {/* Present Deck Live Button */}
-              <button
-                type="button"
-                onClick={() => setIsPresenting(true)}
-                className="text-xs font-outfit font-bold px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/40 transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
-              >
-                <span>🖥️</span>
-                <span>Present Deck</span>
-              </button>
-
-              {/* Download Deck PDF Button (Pro Only) */}
-              <button
-                onClick={handleDownloadDeck}
-                disabled={downloadingPdf}
-                className={`text-xs font-outfit font-extrabold px-4 py-2 rounded-xl transition-all flex items-center gap-2 active:scale-95 ${
-                  isPro
-                    ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-glow-emerald hover:brightness-110"
-                    : "bg-slate-900 hover:bg-slate-800 text-slate-300 border border-white/10"
-                }`}
-              >
-                {downloadingPdf ? (
-                  <>
-                    <svg className="animate-spin h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                    </svg>
-                    <span>Generating PDF...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>{isPro ? "📥 Download PDF" : "🔒 Download PDF (Pro)"}</span>
-                  </>
-                )}
-              </button>
-            </div>
+            </h3>
+            <p className="text-xs text-slate-600 mt-0.5">
+              Structured sequence designed for investor hackathons and angel demo days.
+            </p>
           </div>
 
-          {/* Sequential 10-Slide Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {slideOutline.map((slide, index) => {
-              const slideNumber = index + 1;
-              const isExpanded = activeSlide === index;
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setIsPresenting(true)}
+              className="text-xs font-outfit font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-3 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+            >
+              <span>🖥️ Stage Mode</span>
+            </button>
 
-              return (
-                <div
-                  key={index}
-                  onClick={() => setActiveSlide(isExpanded ? null : index)}
-                  className={`cursor-pointer rounded-2xl p-4 sm:p-5 border transition-all duration-200 ${
-                    isExpanded
-                      ? "bg-slate-900/90 border-emerald-500/50 shadow-xl"
-                      : "bg-slate-900/50 hover:bg-slate-900/80 border-white/[0.06]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-3">
-                      <span className="w-7 h-7 rounded-lg bg-[#030712] font-mono font-bold text-xs text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
-                        {slideNumber}
-                      </span>
-                      <h4 className="font-outfit font-bold text-white text-sm sm:text-base">
-                        {slide.title || `Slide ${slideNumber}`}
-                      </h4>
-                    </div>
-                    <span className="text-xs text-slate-400 font-mono">
-                      {isExpanded ? "▲" : "▼"}
-                    </span>
-                  </div>
-
-                  <ul className="space-y-2 mt-3 pl-2 border-l border-slate-700/60">
-                    {slide.bullets && slide.bullets.map((bullet, bIdx) => (
-                      <li key={bIdx} className="text-xs text-slate-300 leading-relaxed flex items-start gap-2">
-                        <span className="text-emerald-400 text-[10px] mt-0.5">•</span>
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
+            <button
+              onClick={handleDownloadDeck}
+              disabled={downloadingPdf}
+              className={`text-xs font-outfit font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer ${
+                isPro
+                  ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm hover:from-emerald-500 hover:to-teal-500"
+                  : "bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200"
+              }`}
+            >
+              {downloadingPdf ? (
+                <>
+                  <svg className="animate-spin h-3.5 w-3.5" viewBox="0 0 24 24" fill="none">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                  </svg>
+                  <span>Generating PDF...</span>
+                </>
+              ) : (
+                <span>{isPro ? "📥 Download PDF Deck" : "🔒 Download PDF Deck (Pro)"}</span>
+              )}
+            </button>
           </div>
         </div>
-      )}
 
-      {/* Full-Screen Presentation Mode */}
+        {/* 10 Slides Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          {slideOutline && slideOutline.length > 0 ? (
+            slideOutline.map((slide, idx) => {
+              const isExpanded = activeSlide === idx;
+              return (
+                <div
+                  key={idx}
+                  onClick={() => setActiveSlide(isExpanded ? null : idx)}
+                  className={`rounded-2xl p-4 transition-all duration-200 cursor-pointer flex flex-col justify-between border ${
+                    isExpanded
+                      ? "bg-indigo-50/80 border-indigo-400 shadow-sm"
+                      : "bg-white border-slate-200 hover:border-slate-300 shadow-xs"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-mono text-[10px] font-bold text-slate-400">
+                        SLIDE {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span className="text-[10px] text-slate-400">
+                        {isExpanded ? "▲" : "▼"}
+                      </span>
+                    </div>
+
+                    <h4 className="font-outfit text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                      {slide.title}
+                    </h4>
+
+                    {/* Bullet points */}
+                    <ul className={`mt-2 space-y-1.5 text-xs text-slate-600 ${isExpanded ? "block" : "hidden sm:block"}`}>
+                      {slide.bullets && slide.bullets.map((bullet, bIdx) => (
+                        <li key={bIdx} className="flex items-start gap-1.5">
+                          <span className="text-emerald-600 font-bold shrink-0">•</span>
+                          <span className="line-clamp-2">{bullet}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="col-span-5 text-xs text-slate-500 italic p-4 bg-white rounded-2xl border border-slate-200">
+              No slide outline available.
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Fullscreen Stage Presentation Mode */}
       {isPresenting && (
         <DeckPresenter
           slides={slideOutline}
-          idea={idea || "Startup Pitch"}
-          marketSize={marketSize}
-          pitchScript={pitchScript}
+          idea={idea}
           onClose={() => setIsPresenting(false)}
         />
       )}
 
-      {/* Teleprompter Modal */}
+      {/* 60-Second Auto-Scrolling Teleprompter Studio */}
       {isPrompterOpen && (
         <TeleprompterModal
           script={pitchScript}
-          idea={idea || "Startup Pitch"}
+          idea={idea}
           onClose={() => setIsPrompterOpen(false)}
         />
       )}

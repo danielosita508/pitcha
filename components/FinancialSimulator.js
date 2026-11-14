@@ -5,8 +5,7 @@ import { usePollar } from "@pollar/react";
 
 /**
  * FinancialSimulator: AI Unit Economics Simulator & Live Stellar Tier Checkout
- * Allows startup founders to inspect CAC, LTV, Gross Margins, slide customer volume,
- * and test real on-chain pricing tier payments via Pollar on Stellar Testnet.
+ * Clean Light Mode for white background with high-contrast metrics and live Pollar payments.
  */
 export default function FinancialSimulator({ financialModel, currencySymbol = "‚Ç¶" }) {
   const { wallet, isAuthenticated, openLoginModal, runTx, walletBalance } = usePollar();
@@ -107,8 +106,7 @@ export default function FinancialSimulator({ financialModel, currencySymbol = "‚
       const usdcAsset = balances.find((b) => b.code?.toUpperCase() === "USDC");
       const usdcAvailable = parseFloat(usdcAsset?.available || usdcAsset?.balance || "0");
 
-      const USDC_ISSUER =
-        usdcAsset?.issuer || "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
+      const USDC_ISSUER = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
 
       const price = Number(tier.priceUsd) || 5;
       const formattedAmount = price.toFixed(7);
@@ -145,29 +143,29 @@ export default function FinancialSimulator({ financialModel, currencySymbol = "‚
   };
 
   return (
-    <section className="w-full bg-[#0a0f1d] border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-      {/* Ambient gradient glow */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+    <section className="w-full bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+      {/* Soft background glow */}
+      <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-50/60 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-emerald-50/60 rounded-full blur-3xl pointer-events-none" />
 
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6 mb-8 relative z-10">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6 mb-8 relative z-10">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 mb-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300 mb-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
             AI FINANCIAL CO-FOUNDER
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
             Unit Economics & Revenue Simulator
           </h2>
-          <p className="text-sm text-slate-400 mt-1 max-w-xl">
+          <p className="text-sm text-slate-600 mt-1 max-w-xl">
             Simulate African market cash flows, stress-test your LTV:CAC ratio, and run instant on-chain test checkouts via Pollar on Stellar Testnet.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="text-xs text-slate-400 font-medium">Model:</span>
-          <span className="px-3 py-1.5 rounded-xl text-xs font-bold font-mono bg-indigo-950/90 text-indigo-300 border border-indigo-500/40 uppercase tracking-wider">
+          <span className="text-xs text-slate-500 font-medium">Model:</span>
+          <span className="px-3 py-1.5 rounded-xl text-xs font-bold font-mono bg-indigo-50 text-indigo-700 border border-indigo-200 uppercase tracking-wider">
             {recommendedModel}
           </span>
         </div>
@@ -176,74 +174,74 @@ export default function FinancialSimulator({ financialModel, currencySymbol = "‚
       {/* 5 Key Unit Economics Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mb-8 relative z-10">
         {/* Estimated CAC */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between hover:border-slate-700 transition">
-          <span className="text-xs text-slate-400 font-medium">Estimated CAC</span>
+        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between hover:border-slate-300 transition">
+          <span className="text-xs text-slate-500 font-medium">Estimated CAC</span>
           <div className="mt-2 flex items-baseline gap-1">
-            <span className="text-2xl font-black font-mono text-white">${cac}</span>
-            <span className="text-[11px] text-slate-400 font-mono">/user</span>
+            <span className="text-2xl font-black font-mono text-slate-900">${cac}</span>
+            <span className="text-[11px] text-slate-500 font-mono">/user</span>
           </div>
           <span className="text-[10px] text-slate-500 mt-1">Acquisition Cost</span>
         </div>
 
         {/* Estimated LTV */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between hover:border-slate-700 transition">
-          <span className="text-xs text-slate-400 font-medium">Estimated LTV</span>
+        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between hover:border-slate-300 transition">
+          <span className="text-xs text-slate-500 font-medium">Estimated LTV</span>
           <div className="mt-2 flex items-baseline gap-1">
-            <span className="text-2xl font-black font-mono text-emerald-400">${ltv}</span>
-            <span className="text-[11px] text-slate-400 font-mono">/user</span>
+            <span className="text-2xl font-black font-mono text-emerald-700">${ltv}</span>
+            <span className="text-[11px] text-slate-500 font-mono">/user</span>
           </div>
           <span className="text-[10px] text-slate-500 mt-1">Customer Lifetime Value</span>
         </div>
 
         {/* LTV : CAC Ratio */}
-        <div className="bg-slate-900/90 border border-indigo-500/30 rounded-2xl p-4 flex flex-col justify-between shadow-glow-indigo">
-          <span className="text-xs text-indigo-300 font-medium">LTV : CAC Ratio</span>
+        <div className="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-4 flex flex-col justify-between shadow-xs">
+          <span className="text-xs text-indigo-800 font-medium">LTV : CAC Ratio</span>
           <div className="mt-2 flex items-baseline gap-1">
-            <span className="text-2xl font-black font-mono text-indigo-400">{ltvCacRatio}x</span>
+            <span className="text-2xl font-black font-mono text-indigo-700">{ltvCacRatio}x</span>
           </div>
-          <span className={`text-[10px] font-semibold mt-1 ${Number(ltvCacRatio) >= 3 ? "text-emerald-400" : "text-amber-400"}`}>
+          <span className={`text-[10px] font-semibold mt-1 ${Number(ltvCacRatio) >= 3 ? "text-emerald-700" : "text-amber-700"}`}>
             {Number(ltvCacRatio) >= 3 ? "‚úì Investor Healthy (>3x)" : "‚ö† Needs Optimization (<3x)"}
           </span>
         </div>
 
         {/* Gross Margin % */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between hover:border-slate-700 transition">
-          <span className="text-xs text-slate-400 font-medium">Gross Margin</span>
+        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between hover:border-slate-300 transition">
+          <span className="text-xs text-slate-500 font-medium">Gross Margin</span>
           <div className="mt-2 flex items-baseline gap-1">
-            <span className="text-2xl font-black font-mono text-amber-400">{marginPct}%</span>
+            <span className="text-2xl font-black font-mono text-amber-700">{marginPct}%</span>
           </div>
           <span className="text-[10px] text-slate-500 mt-1">Contribution margin</span>
         </div>
 
         {/* Break-Even Users */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between hover:border-slate-700 transition col-span-2 sm:col-span-1">
-          <span className="text-xs text-slate-400 font-medium">Break-Even Users</span>
+        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between hover:border-slate-300 transition col-span-2 sm:col-span-1">
+          <span className="text-xs text-slate-500 font-medium">Break-Even Users</span>
           <div className="mt-2 flex items-baseline gap-1">
-            <span className="text-2xl font-black font-mono text-white">{breakEvenUsers.toLocaleString()}</span>
-            <span className="text-[11px] text-slate-400">users</span>
+            <span className="text-2xl font-black font-mono text-slate-900">{breakEvenUsers.toLocaleString()}</span>
+            <span className="text-[11px] text-slate-500">users</span>
           </div>
           <span className="text-[10px] text-slate-500 mt-1">Path to profitability</span>
         </div>
       </div>
 
       {/* Interactive Customer Volume Slider */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 mb-8 relative z-10">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+      <div className="bg-slate-50/80 border border-slate-200 rounded-2xl p-6 mb-8 relative z-10">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 mb-4">
           <div>
-            <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               Interactive Scale Simulator
             </span>
-            <h3 className="text-lg font-bold text-white">
+            <h3 className="text-lg font-bold text-slate-900">
               Projected Customer Volume:{" "}
-              <span className="text-emerald-400 font-mono font-black">{customerCount.toLocaleString()}</span> Paying Users
+              <span className="text-emerald-700 font-mono font-black">{customerCount.toLocaleString()}</span> Paying Users
             </h3>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-400 font-medium">Active Benchmark:</span>
+            <span className="text-xs text-slate-600 font-medium">Active Benchmark:</span>
             <select
               value={selectedTierIndex}
               onChange={(e) => setSelectedTierIndex(Number(e.target.value))}
-              className="bg-slate-800 border border-slate-700 text-white text-xs font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-500"
+              className="bg-white border border-slate-300 text-slate-800 text-xs font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-500 shadow-xs"
             >
               {tiers.map((t, idx) => (
                 <option key={idx} value={idx}>
@@ -263,7 +261,7 @@ export default function FinancialSimulator({ financialModel, currencySymbol = "‚
             step="10"
             value={customerCount}
             onChange={(e) => setCustomerCount(Number(e.target.value))}
-            className="w-full h-2.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500 focus:outline-none"
+            className="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600 focus:outline-none"
           />
           <div className="flex justify-between text-[11px] font-mono text-slate-500">
             <span>10 users (Seed / Beta)</span>
@@ -273,38 +271,38 @@ export default function FinancialSimulator({ financialModel, currencySymbol = "‚
         </div>
 
         {/* Dynamic Projections calculated from slider */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-800/80">
-          <div className="bg-[#0b1222] border border-slate-800/90 rounded-xl p-3.5">
-            <span className="text-xs text-slate-400">Monthly Projected Revenue</span>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-200">
+          <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-xs">
+            <span className="text-xs text-slate-500">Monthly Projected Revenue</span>
             <div className="mt-1 flex flex-col">
-              <span className="text-xl font-black font-mono text-emerald-400">
+              <span className="text-xl font-black font-mono text-emerald-700">
                 ${monthlyRevenueUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}
               </span>
-              <span className="text-xs font-mono text-slate-400">
+              <span className="text-xs font-mono text-slate-500">
                 {currencySymbol}{monthlyRevenueNgn.toLocaleString(undefined, { maximumFractionDigits: 0 })}/mo
               </span>
             </div>
           </div>
 
-          <div className="bg-[#0b1222] border border-slate-800/90 rounded-xl p-3.5">
-            <span className="text-xs text-slate-400">Projected Gross Profit ({marginPct}%)</span>
+          <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-xs">
+            <span className="text-xs text-slate-500">Projected Gross Profit ({marginPct}%)</span>
             <div className="mt-1 flex flex-col">
-              <span className="text-xl font-black font-mono text-indigo-400">
+              <span className="text-xl font-black font-mono text-indigo-700">
                 ${grossProfitUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}
               </span>
-              <span className="text-xs font-mono text-slate-400">
+              <span className="text-xs font-mono text-slate-500">
                 {currencySymbol}{grossProfitNgn.toLocaleString(undefined, { maximumFractionDigits: 0 })}/mo
               </span>
             </div>
           </div>
 
-          <div className="bg-[#0b1222] border border-slate-800/90 rounded-xl p-3.5">
-            <span className="text-xs text-slate-400">Months to CAC Break Even</span>
+          <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-xs">
+            <span className="text-xs text-slate-500">Months to CAC Break Even</span>
             <div className="mt-1 flex flex-col">
-              <span className="text-xl font-black font-mono text-amber-400">
+              <span className="text-xl font-black font-mono text-amber-700">
                 ~{monthsToBreakEven} {monthsToBreakEven === 1 ? "month" : "months"}
               </span>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-500">
                 Payback on ${totalCacExpense.toLocaleString()} CAC
               </span>
             </div>
@@ -314,9 +312,9 @@ export default function FinancialSimulator({ financialModel, currencySymbol = "‚
 
       {/* Transaction Success / Error Feedback */}
       {txSuccessHash && (
-        <div className="mb-6 p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/50 flex flex-wrap items-center justify-between gap-3 shadow-glow-emerald">
-          <div className="flex items-center gap-2 text-xs text-emerald-300">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+        <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-2 text-xs text-emerald-800">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-ping" />
             <span>
               <strong>Stellar Testnet Transaction Successful!</strong> Hash:{" "}
               <span className="font-mono">{txSuccessHash.slice(0, 16)}...</span>
@@ -326,7 +324,7 @@ export default function FinancialSimulator({ financialModel, currencySymbol = "‚
             href={`https://stellar.expert/explorer/testnet/tx/${txSuccessHash}`}
             target="_blank"
             rel="noreferrer"
-            className="text-xs font-bold text-cyan-400 hover:text-cyan-300 underline flex items-center gap-1"
+            className="text-xs font-bold text-cyan-700 hover:text-cyan-900 underline flex items-center gap-1"
           >
             <span>View on Stellar Expert Explorer</span>
             <span>‚Üó</span>
@@ -335,7 +333,7 @@ export default function FinancialSimulator({ financialModel, currencySymbol = "‚
       )}
 
       {txError && (
-        <div className="mb-6 p-4 rounded-2xl bg-rose-950/60 border border-rose-500/50 text-xs text-rose-300 flex items-center gap-2">
+        <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-300 text-xs text-rose-800 flex items-center gap-2">
           <span>‚ö†Ô∏è {txError}</span>
         </div>
       )}
@@ -343,13 +341,13 @@ export default function FinancialSimulator({ financialModel, currencySymbol = "‚
       {/* AI-Recommended Pricing Tiers & Test Live Pollar Checkout */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <span>AI-Recommended Pricing Tiers</span>
-            <span className="text-xs font-mono font-normal text-slate-400">
+            <span className="text-xs font-mono font-normal text-slate-500">
               (Live On-Chain Checkout Enabled)
             </span>
           </h3>
-          <span className="text-xs text-slate-400 font-mono">
+          <span className="text-xs text-slate-500 font-mono">
             Month 12 Target: ${month12ProjectionUsd.toLocaleString()}
           </span>
         </div>
@@ -364,43 +362,43 @@ export default function FinancialSimulator({ financialModel, currencySymbol = "‚
                 key={idx}
                 className={`relative rounded-2xl p-5 flex flex-col justify-between transition ${
                   isFeatured
-                    ? "bg-slate-900 border-2 border-emerald-500/60 shadow-glow-emerald"
-                    : "bg-slate-900/60 border border-slate-800 hover:border-slate-700"
+                    ? "bg-white border-2 border-emerald-500 shadow-md"
+                    : "bg-white border border-slate-200 hover:border-slate-300 shadow-xs"
                 }`}
               >
                 {isFeatured && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500 text-slate-950 shadow-md">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white shadow-xs">
                     Recommended Tier
                   </span>
                 )}
 
                 <div>
                   <div className="flex items-center justify-between">
-                    <h4 className="text-base font-bold text-white">{tier.name}</h4>
-                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+                    <h4 className="text-base font-bold text-slate-900">{tier.name}</h4>
+                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">
                       {tier.billingCycle || "month"}
                     </span>
                   </div>
 
                   <div className="mt-3 flex items-baseline gap-1">
-                    <span className="text-3xl font-black font-mono text-white">
+                    <span className="text-3xl font-black font-mono text-slate-900">
                       ${tier.priceUsd}
                     </span>
-                    <span className="text-xs text-slate-400">/mo</span>
+                    <span className="text-xs text-slate-500">/mo</span>
                     {tier.priceNgn && (
-                      <span className="text-xs font-mono text-slate-400 ml-2">
+                      <span className="text-xs font-mono text-slate-500 ml-2">
                         ({currencySymbol}{Number(tier.priceNgn).toLocaleString()})
                       </span>
                     )}
                   </div>
 
                   {/* Feature list */}
-                  <ul className="mt-4 space-y-2 border-t border-slate-800/80 pt-4">
+                  <ul className="mt-4 space-y-2 border-t border-slate-100 pt-4">
                     {Array.isArray(tier.features) &&
                       tier.features.map((feature, fIdx) => (
-                        <li key={fIdx} className="text-xs text-slate-300 flex items-start gap-2">
+                        <li key={fIdx} className="text-xs text-slate-700 flex items-start gap-2">
                           <svg
-                            className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"
+                            className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="currentColor"
@@ -414,15 +412,15 @@ export default function FinancialSimulator({ financialModel, currencySymbol = "‚
                 </div>
 
                 {/* Test Live Pollar Checkout Button */}
-                <div className="mt-6 pt-4 border-t border-slate-800/80">
+                <div className="mt-6 pt-4 border-t border-slate-100">
                   <button
                     type="button"
                     disabled={isPaying}
                     onClick={() => handleTestCheckout(tier, idx)}
                     className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
                       isFeatured
-                        ? "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black shadow-md active:scale-98"
-                        : "bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 active:scale-98"
+                        ? "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black shadow-xs active:scale-98"
+                        : "bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 active:scale-98"
                     } ${isPaying ? "opacity-60 cursor-not-allowed" : ""}`}
                   >
                     {isPaying ? (
@@ -451,4 +449,3 @@ export default function FinancialSimulator({ financialModel, currencySymbol = "‚
     </section>
   );
 }
-

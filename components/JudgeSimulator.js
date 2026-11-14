@@ -78,13 +78,13 @@ export default function JudgeSimulator({
     // Persona-tuned voice attributes
     if (judgeId === "ada") {
       utterance.pitch = 1.1;
-      utterance.rate = 1.05; // Quick, sharp technical cadence
+      utterance.rate = 1.05;
     } else if (judgeId === "tunde") {
-      utterance.pitch = 0.85;
-      utterance.rate = 0.95; // Deep, deliberate business cadence
-    } else {
-      utterance.pitch = 1.2;
-      utterance.rate = 1.0; // Warm, approachable design cadence
+      utterance.pitch = 0.9;
+      utterance.rate = 1.12;
+    } else if (judgeId === "sarah") {
+      utterance.pitch = 1.0;
+      utterance.rate = 0.98;
     }
 
     utterance.onstart = () => setIsSpeaking(true);
@@ -94,12 +94,9 @@ export default function JudgeSimulator({
     window.speechSynthesis.speak(utterance);
   }
 
-  // Voice Input Speech-to-Text handler (Microphone for Answer)
+  // Voice Input Speech-to-Text handler
   function handleToggleListening() {
-    if (!speechSupported) {
-      setErrorMessage("Speech recognition is not supported in this browser. Please type your answer.");
-      return;
-    }
+    if (!speechSupported) return;
 
     if (isListening) {
       if (recognitionRef.current) {
@@ -130,10 +127,7 @@ export default function JudgeSimulator({
           transcript += event.results[i][0].transcript;
         }
         if (transcript) {
-          setAnswer((prev) => {
-            // Append cleanly if user already started typing
-            return transcript;
-          });
+          setAnswer((prev) => transcript);
         }
       };
 
@@ -165,8 +159,8 @@ export default function JudgeSimulator({
       role: "Strict Technical Judge",
       badge: "TECH ARCHITECTURE & SECURITY",
       icon: "⚡",
-      accentColor: "border-judge-ada text-judge-ada",
-      badgeBg: "bg-cyan-950/60 text-cyan-400 border-cyan-500/40",
+      accentColor: "border-cyan-500 text-cyan-700",
+      badgeBg: "bg-cyan-50 text-cyan-800 border-cyan-300",
       description: "Tears down databases, offline syncing, scalability, and naive architecture.",
       freeAvailable: true,
     },
@@ -176,8 +170,8 @@ export default function JudgeSimulator({
       role: "Business & Revenue Judge",
       badge: "UNIT ECONOMICS & CASHFLOW",
       icon: "💼",
-      accentColor: "border-judge-tunde text-judge-tunde",
-      badgeBg: "bg-amber-950/60 text-amber-400 border-amber-500/40",
+      accentColor: "border-amber-500 text-amber-700",
+      badgeBg: "bg-amber-50 text-amber-800 border-amber-300",
       description: "Demands realistic CAC, Naira pricing, collection habits, and immediate margins.",
       freeAvailable: false,
     },
@@ -187,8 +181,8 @@ export default function JudgeSimulator({
       role: "Product & Usability Judge",
       badge: "GRASSROOTS UX & SIMPLICITY",
       icon: "🎯",
-      accentColor: "border-judge-sarah text-judge-sarah",
-      badgeBg: "bg-pink-950/60 text-pink-400 border-pink-500/40",
+      accentColor: "border-pink-500 text-pink-700",
+      badgeBg: "bg-pink-50 text-pink-800 border-pink-300",
       description: "Tests if a non-technical trader in Balogun market can use it without a tutorial.",
       freeAvailable: false,
     },
@@ -217,12 +211,16 @@ export default function JudgeSimulator({
       const res = await fetch("/api/judge/question", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idea: idea.trim(), judge: selectedJudge, market }),
+        body: JSON.stringify({
+          idea: idea.trim(),
+          judge: selectedJudge,
+          market,
+        }),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Failed to get question from judge.");
+        throw new Error(data.error || "Failed to get question.");
       }
 
       setQuestion(data.question);
@@ -290,21 +288,21 @@ export default function JudgeSimulator({
   return (
     <section className="w-full flex flex-col gap-6 pt-4">
       {/* Arena Title */}
-      <div className="flex flex-col gap-1 border-b border-pitcha-border-subtle pb-4">
+      <div className="flex flex-col gap-1 border-b border-slate-200 pb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-xl sm:text-2xl font-black text-white">
+            <span className="text-xl sm:text-2xl font-black text-slate-900">
               🥊 AI Judge Simulator
             </span>
-            <span className="text-xs bg-pitcha-indigo/20 text-pitcha-indigo border border-pitcha-indigo/30 px-2 py-0.5 rounded-full font-bold">
+            <span className="text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-full font-bold">
               The Headline Arena
             </span>
           </div>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-slate-500 font-medium">
             {isPro ? "Unlimited Pro Questions" : `Free Questions: ${Math.max(0, 1 - judgeCount)} left`}
           </span>
         </div>
-        <p className="text-xs sm:text-sm text-slate-400">
+        <p className="text-xs sm:text-sm text-slate-600">
           Face 3 ruthless African judges with distinct scrutiny angles. Free tier includes Ada; Pro unlocks Tunde & Sarah.
         </p>
       </div>
@@ -330,27 +328,27 @@ export default function JudgeSimulator({
               }}
               className={`relative cursor-pointer rounded-2xl p-5 border transition-all ${
                 isSelected
-                  ? `bg-pitcha-surface ${j.accentColor} border-2 shadow-2xl`
-                  : "bg-pitcha-surface/60 hover:bg-pitcha-surface border-pitcha-border"
+                  ? `bg-white ${j.accentColor} border-2 shadow-md`
+                  : "bg-white hover:bg-slate-50 border-slate-200 shadow-xs"
               }`}
             >
               {/* Lock Badge if gated */}
               {isLocked && (
-                <div className="absolute top-3 right-3 bg-pitcha-gold/20 text-pitcha-gold border border-pitcha-gold/40 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                <div className="absolute top-3 right-3 bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 shadow-xs">
                   <span>🔒</span>
                   <span>Pro Only</span>
                 </div>
               )}
 
               <div className="flex items-center gap-3 mb-2">
-                <span className="w-10 h-10 rounded-xl bg-pitcha-elevated flex items-center justify-center text-xl border border-pitcha-border">
+                <span className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-xl border border-slate-200">
                   {j.icon}
                 </span>
                 <div>
-                  <h4 className="font-extrabold text-white text-base leading-tight">
+                  <h4 className="font-extrabold text-slate-900 text-base leading-tight">
                     {j.name}
                   </h4>
-                  <p className="text-xs text-slate-400">{j.role}</p>
+                  <p className="text-xs text-slate-500">{j.role}</p>
                 </div>
               </div>
 
@@ -358,7 +356,7 @@ export default function JudgeSimulator({
                 {j.badge}
               </div>
 
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-xs text-slate-600 leading-relaxed">
                 {j.description}
               </p>
             </div>
@@ -368,11 +366,11 @@ export default function JudgeSimulator({
 
       {/* Error alert toast */}
       {errorMessage && (
-        <div className="bg-pitcha-coral/15 border border-pitcha-coral/50 text-pitcha-coral p-4 rounded-xl text-xs sm:text-sm flex items-center justify-between gap-3">
+        <div className="bg-rose-50 border border-rose-300 text-rose-800 p-4 rounded-xl text-xs sm:text-sm flex items-center justify-between gap-3 shadow-xs">
           <span>⚠️ {errorMessage}</span>
           <button
             onClick={() => setErrorMessage("")}
-            className="text-xs font-bold underline"
+            className="text-xs font-bold underline cursor-pointer"
           >
             Dismiss
           </button>
@@ -380,7 +378,7 @@ export default function JudgeSimulator({
       )}
 
       {/* Active Judge Arena Box */}
-      <div className="relative bg-pitcha-surface border border-pitcha-border rounded-2xl p-6 sm:p-8 shadow-2xl overflow-hidden">
+      <div className="relative bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm overflow-hidden">
         {/* If selected judge is locked or free question limit reached */}
         {isJudgeGated ? (
           <LockOverlay
@@ -399,19 +397,19 @@ export default function JudgeSimulator({
         ) : null}
 
         {/* Header for Active Judge */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-pitcha-border-subtle">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-xl bg-pitcha-elevated text-xl flex items-center justify-center border border-pitcha-border">
+            <span className="w-10 h-10 rounded-xl bg-slate-100 text-xl flex items-center justify-center border border-slate-200">
               {currentJudgeConfig.icon}
             </span>
             <div>
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                 <span>Facing Judge {currentJudgeConfig.name}</span>
                 <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${currentJudgeConfig.badgeBg}`}>
                   Active
                 </span>
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 {currentJudgeConfig.description}
               </p>
             </div>
@@ -421,7 +419,7 @@ export default function JudgeSimulator({
             <button
               onClick={handleGetQuestion}
               disabled={loadingQuestion}
-              className="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-pitcha-indigo hover:bg-indigo-600 text-white shadow-glow-indigo transition-all active:scale-95 flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
             >
               {loadingQuestion ? (
                 <>
@@ -445,9 +443,9 @@ export default function JudgeSimulator({
         {question ? (
           <div className="flex flex-col gap-6">
             {/* The Judge's Hard Question */}
-            <div className="bg-pitcha-bg/90 border border-pitcha-border-highlight rounded-xl p-5 shadow-inner flex flex-col gap-2">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 shadow-inner flex flex-col gap-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase font-bold text-pitcha-indigo tracking-widest block">
+                <span className="text-[10px] uppercase font-bold text-indigo-700 tracking-widest block">
                   Question from {currentJudgeConfig.name}:
                 </span>
 
@@ -456,10 +454,10 @@ export default function JudgeSimulator({
                   <button
                     type="button"
                     onClick={() => handleSpeakText(question, currentJudgeConfig.id)}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       isSpeaking
-                        ? "bg-pitcha-indigo text-white shadow-glow-indigo animate-pulse"
-                        : "bg-pitcha-elevated hover:bg-slate-700 text-slate-300 hover:text-white border border-pitcha-border"
+                        ? "bg-indigo-600 text-white shadow-sm animate-pulse"
+                        : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-xs"
                     }`}
                     title="Listen to Judge speak"
                   >
@@ -468,7 +466,7 @@ export default function JudgeSimulator({
                 )}
               </div>
 
-              <p className="text-base sm:text-lg text-white font-semibold leading-relaxed">
+              <p className="text-base sm:text-lg text-slate-900 font-semibold leading-relaxed">
                 &ldquo;{question}&rdquo;
               </p>
             </div>
@@ -476,7 +474,7 @@ export default function JudgeSimulator({
             {/* Founder Answer Form */}
             <form onSubmit={handleSubmitAnswer} className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <label htmlFor="founder-answer" className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                <label htmlFor="founder-answer" className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                   Your Answer to {currentJudgeConfig.name}
                 </label>
 
@@ -485,13 +483,13 @@ export default function JudgeSimulator({
                   <button
                     type="button"
                     onClick={handleToggleListening}
-                    className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       isListening
-                        ? "bg-red-500/20 text-red-400 border border-red-500/50 animate-pulse shadow-lg"
-                        : "bg-pitcha-elevated hover:bg-slate-700 text-slate-300 hover:text-white border border-pitcha-border"
+                        ? "bg-red-50 text-red-700 border border-red-300 animate-pulse shadow-xs"
+                        : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-xs"
                     }`}
                   >
-                    <span className={isListening ? "animate-ping inline-block w-2 h-2 rounded-full bg-red-400 mr-1" : ""}>
+                    <span className={isListening ? "animate-ping inline-block w-2 h-2 rounded-full bg-red-600 mr-1" : ""}>
                       {isListening ? "🎙️ Recording (Tap to Stop)" : "🎙️ Speak Answer"}
                     </span>
                   </button>
@@ -509,15 +507,15 @@ export default function JudgeSimulator({
                       ? "Listening to your voice... speak your pitch defense now!"
                       : "Give a direct, concrete answer without buzzwords..."
                   }
-                  className={`w-full bg-pitcha-elevated/70 border rounded-xl p-4 text-sm sm:text-base text-white placeholder-slate-500 focus:outline-none resize-none leading-relaxed transition-all ${
+                  className={`w-full bg-slate-50 border rounded-xl p-4 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none resize-none leading-relaxed transition-all ${
                     isListening
-                      ? "border-red-500/80 ring-2 ring-red-500/30"
-                      : "border-pitcha-border focus:border-pitcha-emerald focus:ring-1 focus:ring-pitcha-emerald/30"
+                      ? "border-red-500 ring-2 ring-red-200"
+                      : "border-slate-300 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200"
                   }`}
                 />
                 {isListening && (
-                  <div className="absolute bottom-3 right-3 flex items-center gap-1.5 text-[11px] text-red-400 bg-red-950/80 px-2 py-0.5 rounded border border-red-800">
-                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+                  <div className="absolute bottom-3 right-3 flex items-center gap-1.5 text-[11px] text-red-700 bg-red-50 px-2 py-0.5 rounded border border-red-200">
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse"></span>
                     <span>Transcribing live speech...</span>
                   </div>
                 )}
@@ -528,7 +526,7 @@ export default function JudgeSimulator({
                   type="button"
                   onClick={handleGetQuestion}
                   disabled={loadingQuestion || loadingScore}
-                  className="text-xs text-slate-400 hover:text-white underline"
+                  className="text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer"
                 >
                   Request another question
                 </button>
@@ -536,10 +534,10 @@ export default function JudgeSimulator({
                 <button
                   type="submit"
                   disabled={!answer.trim() || loadingScore}
-                  className={`px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-2 ${
+                  className={`px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-2 cursor-pointer ${
                     !answer.trim() || loadingScore
-                      ? "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700"
-                      : "bg-gradient-to-r from-pitcha-emerald to-emerald-600 text-white shadow-glow-emerald hover:brightness-110 active:scale-95"
+                      ? "bg-slate-200 text-slate-400 cursor-not-allowed"
+                      : "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm hover:from-emerald-500 hover:to-teal-500 active:scale-95"
                   }`}
                 >
                   {loadingScore ? (
@@ -562,20 +560,20 @@ export default function JudgeSimulator({
 
             {/* Score & Verdict Results */}
             {scoreResult && (
-              <div className="mt-4 pt-6 border-t border-pitcha-border-subtle flex flex-col gap-5 animate-fadeIn">
+              <div className="mt-4 pt-6 border-t border-slate-200 flex flex-col gap-5 animate-fadeIn">
                 {/* Score Header */}
-                <div className="flex flex-wrap items-center justify-between gap-4 bg-pitcha-elevated/80 border border-pitcha-border rounded-xl p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs">
                   <div className="flex items-center gap-3">
-                    <span className="text-3xl font-black font-mono text-white">
+                    <span className="text-3xl font-black font-mono text-slate-900">
                       {scoreResult.score}/100
                     </span>
                     <span
                       className={`text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${
                         scoreResult.score >= 80
-                          ? "bg-pitcha-emerald/20 text-pitcha-emerald border-pitcha-emerald/40"
+                          ? "bg-emerald-50 text-emerald-800 border-emerald-300"
                           : scoreResult.score >= 50
-                          ? "bg-pitcha-gold/20 text-pitcha-gold border-pitcha-gold/40"
-                          : "bg-pitcha-coral/20 text-pitcha-coral border-pitcha-coral/40"
+                          ? "bg-amber-50 text-amber-800 border-amber-300"
+                          : "bg-rose-50 text-rose-800 border-rose-300"
                       }`}
                     >
                       {scoreResult.score >= 80
@@ -586,15 +584,15 @@ export default function JudgeSimulator({
                     </span>
                   </div>
 
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-500">
                     Graded by <strong>{currentJudgeConfig.name}</strong>
                   </span>
                 </div>
 
                 {/* Judge Feedback Critique with Read Aloud */}
-                <div className="bg-pitcha-bg/80 border border-pitcha-border-subtle rounded-xl p-4 sm:p-5 flex flex-col gap-2">
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col gap-2 shadow-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">
                       {currentJudgeConfig.name}&apos;s Brutal Critique:
                     </span>
 
@@ -602,10 +600,10 @@ export default function JudgeSimulator({
                       <button
                         type="button"
                         onClick={() => handleSpeakText(scoreResult.feedback, currentJudgeConfig.id)}
-                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                           isSpeaking
-                            ? "bg-pitcha-indigo text-white shadow-glow-indigo animate-pulse"
-                            : "bg-pitcha-elevated hover:bg-slate-700 text-slate-300 hover:text-white border border-pitcha-border"
+                            ? "bg-indigo-600 text-white shadow-sm animate-pulse"
+                            : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-xs"
                         }`}
                         title="Listen to Critique"
                       >
@@ -614,18 +612,18 @@ export default function JudgeSimulator({
                     )}
                   </div>
 
-                  <p className="text-sm text-slate-200 leading-relaxed">
+                  <p className="text-sm text-slate-800 leading-relaxed font-sans">
                     {scoreResult.feedback}
                   </p>
                 </div>
 
                 {/* Model Winning Answer */}
                 {scoreResult.betterAnswer && (
-                  <div className="bg-emerald-950/20 border border-pitcha-emerald/40 rounded-xl p-4 sm:p-5">
-                    <span className="text-[10px] font-bold text-pitcha-emerald uppercase tracking-widest block mb-1">
+                  <div className="bg-emerald-50/70 border border-emerald-300 rounded-xl p-4 sm:p-5 shadow-xs">
+                    <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-widest block mb-1">
                       💡 How a Top Founder Answers:
                     </span>
-                    <p className="text-sm text-slate-200 leading-relaxed italic">
+                    <p className="text-sm text-emerald-950 leading-relaxed italic">
                       &ldquo;{scoreResult.betterAnswer}&rdquo;
                     </p>
                   </div>
@@ -634,7 +632,7 @@ export default function JudgeSimulator({
             )}
           </div>
         ) : (
-          <div className="py-8 text-center text-slate-400 text-sm">
+          <div className="py-8 text-center text-slate-500 text-sm">
             Click <strong>&ldquo;Ask {currentJudgeConfig.name} a Question&rdquo;</strong> to start your cross-examination.
           </div>
         )}
