@@ -4,7 +4,6 @@ const nextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   serverExternalPackages: [
-    "@polar-sh/sdk",
     "ioredis",
     "@opentelemetry/otlp-transformer",
     "@opentelemetry/resources",

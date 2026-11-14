@@ -1,20 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
 :root {
-  /* Pitcha Afro-Tech Theme Tokens (Default Dark Experience) */
-  --pitcha-bg: #080c14;
-  --pitcha-surface: #0f172a;
-  --pitcha-elevated: #1e293b;
-  --pitcha-border: #334155;
-  --pitcha-border-subtle: #1e293b;
-  --pitcha-border-highlight: #475569;
+  /* Pitcha Afro-Tech Cinematic Aurora Tokens */
+  --pitcha-bg: #030712;
+  --pitcha-surface: rgba(15, 23, 42, 0.75);
+  --pitcha-elevated: rgba(30, 41, 59, 0.7);
+  --pitcha-border: rgba(51, 65, 85, 0.6);
+  --pitcha-border-subtle: rgba(30, 41, 59, 0.5);
+  --pitcha-border-highlight: rgba(99, 102, 241, 0.4);
 
   /* Brand Accents */
   --pitcha-emerald: #10b981;
   --pitcha-gold: #f59e0b;
   --pitcha-indigo: #6366f1;
-  --pitcha-coral: #ef4444;
+  --pitcha-coral: #f43f5e;
+  --pitcha-cyan: #06b6d4;
 
   /* Judge Personalities */
   --judge-ada: #06b6d4;
@@ -22,10 +24,11 @@
   --judge-sarah: #ec4899;
 
   /* Radiant Glows */
-  --glow-emerald: 0 0 25px -4px rgba(16, 185, 129, 0.45);
-  --glow-gold: 0 0 25px -4px rgba(245, 158, 11, 0.45);
-  --glow-coral: 0 0 25px -4px rgba(239, 68, 68, 0.45);
-  --glow-indigo: 0 0 30px -4px rgba(99, 102, 241, 0.45);
+  --glow-emerald: 0 0 30px -4px rgba(16, 185, 129, 0.5);
+  --glow-gold: 0 0 30px -4px rgba(245, 158, 11, 0.5);
+  --glow-coral: 0 0 30px -4px rgba(244, 63, 94, 0.5);
+  --glow-indigo: 0 0 35px -4px rgba(99, 102, 241, 0.55);
+  --glow-cyan: 0 0 30px -4px rgba(6, 182, 212, 0.5);
 
   --background: var(--pitcha-bg);
   --foreground: #f8fafc;
@@ -43,13 +46,15 @@
   --color-pitcha-gold: var(--pitcha-gold);
   --color-pitcha-indigo: var(--pitcha-indigo);
   --color-pitcha-coral: var(--pitcha-coral);
+  --color-pitcha-cyan: var(--pitcha-cyan);
 
   --color-judge-ada: var(--judge-ada);
   --color-judge-tunde: var(--judge-tunde);
   --color-judge-sarah: var(--judge-sarah);
 
-  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: 'Plus Jakarta Sans', var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-outfit: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', var(--font-geist-mono), monospace;
 
   --breakpoint-xs: 375px;
 }
@@ -62,43 +67,184 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
-/* Accessibility: Visible, high-contrast focus rings */
-:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--pitcha-bg), 0 0 0 4px var(--pitcha-emerald);
+/* Custom Glassmorphism */
+.glass-panel {
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Accessibility: Mobile Touch Targets minimum 44px */
-.touch-target-min {
-  min-width: 44px;
-  min-height: 44px;
+.glass-panel-hover {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Loading Skeleton Shimmer */
-@keyframes shimmer {
+.glass-panel-hover:hover {
+  background: rgba(24, 34, 58, 0.75);
+  border-color: rgba(99, 102, 241, 0.35);
+  box-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.5), 0 0 24px -4px rgba(99, 102, 241, 0.15);
+  transform: translateY(-2px);
+}
+
+/* Cinematic Aurora Animations */
+@keyframes aurora-flow {
+  0% {
+    transform: translate(0%, 0%) scale(1) rotate(0deg);
+  }
+
+  33% {
+    transform: translate(5%, 8%) scale(1.1) rotate(6deg);
+  }
+
+  66% {
+    transform: translate(-6%, 4%) scale(0.95) rotate(-4deg);
+  }
+
+  100% {
+    transform: translate(0%, 0%) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes beam-rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes float-slow {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pulse-glow {
+
+  0%,
+  100% {
+    opacity: 0.4;
+    filter: drop-shadow(0 0 15px rgba(16, 185, 129, 0.4));
+  }
+
+  50% {
+    opacity: 0.8;
+    filter: drop-shadow(0 0 30px rgba(16, 185, 129, 0.8));
+  }
+}
+
+@keyframes audio-bounce {
+
+  0%,
+  100% {
+    height: 6px;
+  }
+
+  50% {
+    height: 24px;
+  }
+}
+
+@keyframes shimmer-sweep {
   0% {
     background-position: -200% 0;
   }
+
   100% {
     background-position: 200% 0;
   }
 }
 
-.skeleton-shimmer {
-  background: linear-gradient(
-    90deg,
-    rgba(30, 41, 59, 0.6) 0%,
-    rgba(51, 65, 85, 0.8) 50%,
-    rgba(30, 41, 59, 0.6) 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.8s infinite ease-in-out;
+@keyframes gradient-x {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
-/* Reduced Motion Preference */
+.animate-aurora {
+  animation: aurora-flow 18s ease-in-out infinite;
+}
+
+.animate-beam {
+  animation: beam-rotate 25s linear infinite;
+}
+
+.animate-float {
+  animation: float-slow 4s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+.animate-gradient-text {
+  background-size: 200% auto;
+  animation: gradient-x 4s linear infinite;
+}
+
+/* Audio wave bars */
+.audio-bar-1 {
+  animation: audio-bounce 0.8s ease-in-out infinite;
+}
+
+.audio-bar-2 {
+  animation: audio-bounce 0.6s ease-in-out infinite 0.15s;
+}
+
+.audio-bar-3 {
+  animation: audio-bounce 0.9s ease-in-out infinite 0.3s;
+}
+
+.audio-bar-4 {
+  animation: audio-bounce 0.7s ease-in-out infinite 0.45s;
+}
+
+.audio-bar-5 {
+  animation: audio-bounce 0.85s ease-in-out infinite 0.2s;
+}
+
+/* Accessibility: Visible focus */
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--pitcha-bg), 0 0 0 4px var(--pitcha-emerald);
+}
+
+.touch-target-min {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg,
+      rgba(30, 41, 59, 0.4) 0%,
+      rgba(99, 102, 241, 0.15) 50%,
+      rgba(30, 41, 59, 0.4) 100%);
+  background-size: 200% 100%;
+  animation: shimmer-sweep 1.8s infinite ease-in-out;
+}
+
+/* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
+
   *,
   ::before,
   ::after {

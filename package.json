@@ -6,11 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "postinstall": "node scripts/postinstall.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
-    "@polar-sh/sdk": "^1.1.0",
+    "@next/swc-wasm-nodejs": "^16.4.6",
+    "@pollar/core": "^0.12.0",
+    "@pollar/react": "^0.12.0",
     "jspdf": "^4.2.1",
     "next": "16.4.6",
     "react": "19.3.0",

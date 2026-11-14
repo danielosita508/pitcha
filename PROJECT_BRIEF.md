@@ -6,29 +6,27 @@ Pitcha is a web app that helps hackathon builders and startup founders sharpen t
 2. Lets the user face three AI judges who ask hard questions and score the answers (AI Judge Simulator).
 3. Writes a 60-second pitch script and a 10-slide outline.
 4. Writes a second-by-second stage demo script.
-Free users get a limited taste. A one-time Polar payment (Pro) unlocks everything.
+Free users get a limited taste. A one-time Pollar Stellar payment (Pro) unlocks everything.
 
 Tagline: "Your AI co-founder, AI judge and AI salesman in one."
 Audience: African student and startup builders, with a Nigeria-first tone (Naira, local market examples). The app UI is in English.
 
 ## 2. Context
-- Built for a hackathon (Polar payments track). The build window is about 3 hours, so working beats fancy.
-- A flawless live demo matters most. Keep the flow simple and robust.
-- Payments run in the Polar SANDBOX only. No real money moves.
+- Built for a hackathon (Pollar Stellar payments track).
+- Payments run on Stellar Testnet via Pollar (@pollar/react, @pollar/core).
 
 ## 3. Tech stack
 - Next.js (App Router), JavaScript only (no TypeScript), Tailwind CSS
 - Gemini API via @google/generative-ai, model gemini-2.5-flash, JSON output mode
-- Polar via @polar-sh/sdk, with server: "sandbox"
+- Payments via @pollar/react and @pollar/core on Stellar Testnet
 - jspdf for the deck PDF, generated in the browser
-- No database. Pro status and the last result live in localStorage (demo-level; a database is the production plan).
+- Pro status, Stellar transaction hash, and last result live in localStorage.
 - Deployment: Vercel
 
 ## 4. Environment variables (.env.local, never committed)
 GEMINI_API_KEY=
-POLAR_ACCESS_TOKEN=
-POLAR_PRODUCT_ID=
-POLAR_WEBHOOK_SECRET=
+NEXT_PUBLIC_POLLAR_PUBLISHABLE_KEY=
+NEXT_PUBLIC_POLLAR_MERCHANT_ADDRESS=
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 Secrets are used only inside API routes, never in client code. If one is missing, show a clear error.
 
@@ -74,13 +72,12 @@ and returns { score, feedback, betterAnswer }.
 - Vertical timeline with exact presentation timestamps (e.g. 00:00 - 00:15, 00:15 - 00:45).
 - Stage presenter cues ([SCREEN SHARE], [HOLD UP PHONE], [REACTION PAUSE], [THE ASK]).
 
-## 7. Monetization with Polar (Sandbox)
-- Track: Polar Payments Hackathon Track.
-- Polar SDK (@polar-sh/sdk) configured with server: "sandbox".
-- Secrets stay strictly on the server: POLAR_ACCESS_TOKEN, POLAR_PRODUCT_ID, POLAR_WEBHOOK_SECRET.
-- Endpoints:
-  - POST /api/checkout: creates a sandbox checkout session for POLAR_PRODUCT_ID with successUrl `${NEXT_PUBLIC_APP_URL}/success?checkout_id={CHECKOUT_ID}`. Returns { url }.
-  - GET /api/verify?checkout_id=...: retrieves checkout session from Polar and returns { paid: true } strictly if status === "succeeded".
+## 7. Monetization with Pollar (Stellar Testnet)
+- Track: Pollar Stellar Payments Track.
+- Pollar SDKs (@pollar/react, @pollar/core) configured with stellarNetwork: "testnet".
+- Direct client-side payments via `runTx` to NEXT_PUBLIC_POLLAR_MERCHANT_ADDRESS.
+- Supports 5 USDC with 1-click fallback to 5 native XLM.
+- On success: saves transaction hash and unlocks Pro access.
 - Free Tier vs Pro Tier:
   - Free: basic Idea X-Ray, 1 judge question.
   - Pro (one-time payment): unlocks all 3 AI judges, 10-slide PDF download, second-by-second demo script.
