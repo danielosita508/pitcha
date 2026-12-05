@@ -67,8 +67,10 @@ Two interactive modes live side-by-side:
 ### 2.5 Step 4 — Pitch & Slides Studio (`/stage` + `POST /api/demo-script`)
 Combines three presentation tools in one workspace:
 - **Practice Your 60s Summary (`TeleprompterModal.js`)**: Full-screen auto-scrolling reader with `Slow / Normal / Fast` speed, adjustable font size (`20px–42px`), 60-second circular SVG countdown ring, spacebar pause/resume, and browser `MediaRecorder` voice rehearsal playback.
-- **Present Slides Full-Screen (`DeckPresenter.js`)**: Keyboard-navigable (`←` / `→` / `Esc`) slide presenter with optional `12s` auto-play and presenter notes.
-- **Download PDF Slides (`lib/deckPdf.js`)**: Client-side `jsPDF` generator producing a multi-page dark-theme A4 landscape PDF containing the Cover Slide, 10 Business Plan Slides (with key risk & growth callouts), and the 60-Second Summary Script.
+- **Present Slides Full-Screen (`DeckPresenter.js`)**: Keyboard-navigable (`←` / `→` / `Esc`) crisp editorial slide presenter with varied layouts (competitor comparison cards, revenue KPIs + pricing tiers, multi-card feature grids), `12s` auto-play, and presenter tips.
+- **Google Slides / PPTX Export (`lib/deckPptx.js` + `pptxgenjs`)**: Client-side 16:9 widescreen `.pptx` builder producing an editable 12-slide presentation ready to open directly in Google Slides or PowerPoint with zero user sign-in.
+- **Live Google Slides API (`lib/googleSlides.js` + `POST /api/slides/google`)**: Optional server-side Google Service Account integration (`GOOGLE_SERVICE_ACCOUNT_EMAIL` + `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`) that creates a formatted Google Slides deck via `slides.googleapis.com/v1/presentations` and shares a view/copy link via Google Drive API without requiring end-users to connect a Google Cloud account.
+- **Download PDF Slides (`lib/deckPdf.js`)**: Client-side `jsPDF` generator producing a clean editorial A4 landscape PDF containing the Cover Slide, 10 Business Plan Slides, and the 60-Second Summary Script.
 - **3-Minute Business Walkthrough Script (`DemoTimeline.js` + `POST /api/demo-script`)**: Generates a 5–6 step timestamped 180-second walkthrough (`00:00` to `03:00`) detailing what to show, what to say, and delivery tips.
 
 ---
@@ -81,7 +83,8 @@ Combines three presentation tools in one workspace:
 | **UI Library** | **React** | `19.3.0` | Component-driven UI with hooks (`useState`, `useEffect`, `useContext`, `useSyncExternalStore` for SSR-safe browser API detection). |
 | **Styling** | **Tailwind CSS v4 + Custom CSS Design Tokens** | `4.3.3` (`@tailwindcss/turbopack`) | Rapid responsive utility styling combined with centralized CSS custom properties (`--bg-canvas`, `--ink-primary`, `.editorial-card`, `.btn-primary`) in `app/globals.css`. |
 | **AI Engine** | **Google Gemini REST API** (`lib/gemini.js`) | Primary: `gemini-3.5-flash-lite`<br>Fallbacks: `gemini-3.5-flash`, `gemini-3.8-flash`, `gemini-flash-latest` | Fast JSON-mode generation (`responseMimeType: "application/json"`) with automatic model fallback and retry-on-malformed-JSON resilience. |
-| **PDF Export** | **jsPDF** | `4.2.1` | 100% client-side A4 landscape PDF generation with zero server memory or storage overhead. |
+| **Slide Export** | **PptxGenJS + jsPDF** | `pptxgenjs` + `jspdf` (`4.2.1`) | 100% client-side editable `.pptx` (Google Slides/PowerPoint compatible) and A4 landscape PDF generation with zero server storage overhead. |
+| **Google Slides API** | **Google Slides & Drive REST API** | Optional Service Account (`lib/googleSlides.js`) | Allows server-side creation of live Google Slides links without requiring end-users to log in or configure Google Cloud. |
 | **Browser Voice & Audio** | **Web Speech API + MediaRecorder** | Native browser APIs (`SpeechRecognition`, `speechSynthesis`, `MediaRecorder`) | Zero-cost voice dictation for idea/answer input, spoken advisor feedback, and rehearsal voice recording without external audio APIs. |
 | **State & Persistence** | **React Context + `localStorage`** | `PitchaContext.js` + `lib/storage.js` | Keeps active idea, market, breakdown, advisor reviews, Q&A, and walkthrough scripts synced across all 5 pages without requiring user accounts or a database. |
 | **Icons** | **Custom Vector SVG Library** | `components/Icons.js` | Consistent `1.75px` stroke, zero external icon-bundle bloat, zero platform-dependent emojis, and `aria-hidden="true"` accessibility discipline. |

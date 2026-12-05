@@ -13,6 +13,7 @@
     "@next/swc-wasm-nodejs": "^16.4.6",
     "jspdf": "^4.2.1",
     "next": "16.4.6",
+    "pptxgenjs": "^4.0.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

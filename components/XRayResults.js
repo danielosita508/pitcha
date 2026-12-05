@@ -5,6 +5,7 @@ import ProblemScoreGauge from "./ProblemScoreGauge";
 import DeckPresenter from "./DeckPresenter";
 import TeleprompterModal from "./TeleprompterModal";
 import { generateDeckPDF } from "@/lib/deckPdf";
+import { generateDeckPPTX } from "@/lib/deckPptx";
 import {
   IconGlobe,
   IconLayers,
@@ -31,6 +32,10 @@ export default function XRayResults({
   const [copied, setCopied] = useState(false);
   const [activeSlide, setActiveSlide] = useState(null);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [downloadingPptx, setDownloadingPptx] = useState(false);
+  const [creatingGoogleSlides, setCreatingGoogleSlides] = useState(false);
+  const [googleSlidesUrl, setGoogleSlidesUrl] = useState("");
+  const [googleSlidesNote, setGoogleSlidesNote] = useState("");
   const [isPresenting, setIsPresenting] = useState(false);
   const [isPrompterOpen, setIsPrompterOpen] = useState(false);
 
@@ -69,6 +74,50 @@ export default function XRayResults({
       alert("Failed to generate PDF: " + e.message);
     } finally {
       setDownloadingPdf(false);
+    }
+  }
+
+  async function handleDownloadPptx() {
+    try {
+      setDownloadingPptx(true);
+      await generateDeckPPTX({
+        idea: idea || "Business Growth Plan",
+        xrayData: data,
+      });
+    } catch (e) {
+      alert("Failed to export Google Slides (.pptx): " + e.message);
+    } finally {
+      setDownloadingPptx(false);
+    }
+  }
+
+  async function handleCreateGoogleSlides() {
+    setCreatingGoogleSlides(true);
+    setGoogleSlidesNote("");
+    try {
+      const res = await fetch("/api/slides/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          idea: idea || "Business Growth Plan",
+          xrayData: data,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setGoogleSlidesNote(
+          json.error ||
+            "Google Slides API is not configured on the server yet. Download the .pptx file above and open it directly in Google Slides."
+        );
+        return;
+      }
+      if (json.url) {
+        setGoogleSlidesUrl(json.url);
+      }
+    } catch (err) {
+      setGoogleSlidesNote(err.message || "Failed to connect to Google Slides API.");
+    } finally {
+      setCreatingGoogleSlides(false);
     }
   }
 
@@ -340,6 +389,25 @@ export default function XRayResults({
 
             <button
               type="button"
+              onClick={handleDownloadPptx}
+              disabled={downloadingPptx}
+              className="btn-primary text-xs min-h-[36px]"
+            >
+              {downloadingPptx ? (
+                <>
+                  <IconSpinner className="w-3.5 h-3.5 animate-spin" />
+                  <span>Building Slides...</span>
+                </>
+              ) : (
+                <>
+                  <IconDownload className="w-3.5 h-3.5" />
+                  <span>Google Slides / PPTX</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={handleDownloadDeck}
               disabled={downloadingPdf}
               className="btn-accent text-xs min-h-[36px]"
@@ -352,12 +420,50 @@ export default function XRayResults({
               ) : (
                 <>
                   <IconDownload className="w-3.5 h-3.5" />
-                  <span>Download PDF Slides</span>
+                  <span>PDF Deck</span>
                 </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCreateGoogleSlides}
+              disabled={creatingGoogleSlides}
+              className="btn-secondary text-xs min-h-[36px]"
+            >
+              {creatingGoogleSlides ? (
+                <>
+                  <IconSpinner className="w-3.5 h-3.5 animate-spin" />
+                  <span>Connecting...</span>
+                </>
+              ) : (
+                <span>Create in Google Slides</span>
               )}
             </button>
           </div>
         </div>
+
+        {googleSlidesUrl && (
+          <div className="editorial-card border-l-4 border-l-emerald-600 p-4 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs sm:text-sm font-medium text-slate-800">
+              Your live Google Slides presentation is ready.
+            </span>
+            <a
+              href={googleSlidesUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-accent text-xs min-h-[34px]"
+            >
+              Open in Google Slides ↗
+            </a>
+          </div>
+        )}
+
+        {googleSlidesNote && (
+          <div className="editorial-card border-l-4 border-l-amber-500 p-4 text-xs text-slate-700">
+            {googleSlidesNote}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {slideOutline && slideOutline.length > 0 ? (
@@ -414,6 +520,7 @@ export default function XRayResults({
         <DeckPresenter
           slides={slideOutline}
           idea={idea}
+          xrayData={data}
           onClose={() => setIsPresenting(false)}
         />
       )}
