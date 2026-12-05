@@ -5,13 +5,27 @@ import ProblemScoreGauge from "./ProblemScoreGauge";
 import DeckPresenter from "./DeckPresenter";
 import TeleprompterModal from "./TeleprompterModal";
 import { generateDeckPDF } from "@/lib/deckPdf";
+import {
+  IconGlobe,
+  IconLayers,
+  IconAlert,
+  IconLightbulb,
+  IconTrendingUp,
+  IconBriefcase,
+  IconMic,
+  IconClock,
+  IconCopy,
+  IconCheck,
+  IconPresentation,
+  IconDownload,
+  IconSpinner,
+  IconChevron,
+} from "./Icons";
 
-// Displays the complete Idea X-Ray analysis with clean light-theme cards and stage tools
+// Clean Editorial Business Breakdown: Definition, Scalability, Hindrances, Problems & Solutions, and 10-Slide Plan
 export default function XRayResults({
   data,
   idea = "",
-  isPro = false,
-  onUpgradeClick,
   demoScriptData = null,
 }) {
   const [copied, setCopied] = useState(false);
@@ -24,6 +38,10 @@ export default function XRayResults({
 
   const {
     problemScore = 0,
+    businessDefinition = "",
+    scalability = "",
+    hindrances = "",
+    problemsAndSolutions = [],
     marketSize = "",
     competitors = [],
     weakness = "",
@@ -40,15 +58,10 @@ export default function XRayResults({
   }
 
   function handleDownloadDeck() {
-    if (!isPro) {
-      if (onUpgradeClick) onUpgradeClick();
-      return;
-    }
-
     try {
       setDownloadingPdf(true);
       generateDeckPDF({
-        idea: idea || "Startup Pitch",
+        idea: idea || "Business Growth Plan",
         xrayData: data,
         demoScriptData,
       });
@@ -60,63 +73,136 @@ export default function XRayResults({
   }
 
   return (
-    <section className="w-full flex flex-col gap-8 animate-fadeIn">
-      {/* Section Header */}
-      <div className="flex flex-col gap-1.5 border-b border-slate-200 pb-5">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-300 flex items-center justify-center text-emerald-700">
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-          </div>
-          <h2 className="font-outfit text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Idea X-Ray Breakdown
-          </h2>
-          <span className="text-xs font-outfit font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 px-3 py-1 rounded-full shadow-xs">
-            Live Diagnostics
-          </span>
-        </div>
-        <p className="text-xs sm:text-sm text-slate-600">
-          Unfiltered viability assessment, local competitor gap analysis, and 10-slide investor outline.
-        </p>
-      </div>
-
-      {/* 1. Problem Score Gauge */}
+    <section className="w-full flex flex-col gap-6 animate-fadeIn">
+      {/* 1. Business Strength Score */}
       <ProblemScoreGauge score={problemScore} />
 
-      {/* 2. Market Size & African Context */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-slate-200 relative overflow-hidden">
-        <div className="flex items-center gap-2.5 mb-3">
-          <div className="w-8 h-8 rounded-xl bg-cyan-50 border border-cyan-200 flex items-center justify-center text-cyan-700">
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="2" y1="12" x2="22" y2="12" />
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-            </svg>
+      {/* 2. Business Definition */}
+      {businessDefinition && (
+        <div className="editorial-card p-6 border-l-4 border-l-slate-900">
+          <div className="flex items-center gap-2.5 mb-2.5">
+            <span className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700">
+              <IconBriefcase className="w-4 h-4" />
+            </span>
+            <div>
+              <span className="section-eyebrow block">Business Definition</span>
+              <h2 className="font-outfit text-base sm:text-lg font-bold text-slate-900">
+                What This Business Is &amp; Who It Serves
+              </h2>
+            </div>
           </div>
-          <h3 className="font-outfit text-lg font-bold text-slate-900 tracking-tight">
-            Market Size & African Local Context
-          </h3>
+          <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+            {businessDefinition}
+          </p>
         </div>
-        <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-sans">
+      )}
+
+      {/* 3. Scalability vs What May Hinder Growth */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="editorial-card p-6 border-l-4 border-l-emerald-600 flex flex-col gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
+              <IconTrendingUp className="w-4 h-4" />
+            </span>
+            <div>
+              <span className="section-eyebrow text-emerald-700 block">Expansion</span>
+              <h3 className="font-outfit text-base font-bold text-slate-900">
+                Scalability &amp; How It Grows
+              </h3>
+            </div>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            {scalability || suggestion}
+          </p>
+        </div>
+
+        <div className="editorial-card p-6 border-l-4 border-l-amber-500 flex flex-col gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
+              <IconAlert className="w-4 h-4" />
+            </span>
+            <div>
+              <span className="section-eyebrow text-amber-700 block">Watchouts</span>
+              <h3 className="font-outfit text-base font-bold text-slate-900">
+                What May Hinder Growth
+              </h3>
+            </div>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            {hindrances || weakness}
+          </p>
+        </div>
+      </div>
+
+      {/* 4. Key Problems & How You Can Solve Them */}
+      {Array.isArray(problemsAndSolutions) && problemsAndSolutions.length > 0 && (
+        <div className="editorial-card p-6 flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span className="section-eyebrow block">Action Playbook</span>
+              <h3 className="font-outfit text-base sm:text-lg font-bold text-slate-900">
+                Potential Problems &amp; How You Can Solve Them
+              </h3>
+            </div>
+            <span className="text-xs font-mono text-slate-500">
+              {problemsAndSolutions.length} Key Challenges
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3">
+            {problemsAndSolutions.map((item, idx) => (
+              <div
+                key={idx}
+                className="editorial-subpanel p-4 grid grid-cols-1 md:grid-cols-2 gap-4"
+              >
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-700">
+                    Problem 0{idx + 1}
+                  </span>
+                  <p className="text-xs sm:text-sm font-semibold text-slate-900 leading-relaxed">
+                    {item.problem}
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-1 md:border-l md:border-slate-200 md:pl-4">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700">
+                    How to Solve It
+                  </span>
+                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    {item.solution}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 5. Market Size & Local Opportunity */}
+      <div className="editorial-card p-6">
+        <div className="flex items-center gap-2.5 mb-2.5">
+          <span className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700">
+            <IconGlobe className="w-4 h-4" />
+          </span>
+          <div>
+            <span className="section-eyebrow block">Opportunity</span>
+            <h2 className="font-outfit text-base sm:text-lg font-bold text-slate-900">
+              Market Size &amp; Local Opportunity
+            </h2>
+          </div>
+        </div>
+        <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
           {marketSize}
         </p>
       </div>
 
-      {/* 3. Competitor Analysis & Market Gaps */}
-      <div className="flex flex-col gap-4">
+      {/* 6. Competitors & Market Gaps */}
+      <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-700">
-            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polygon points="12 2 2 7 12 12 22 7 12 2" />
-              <polyline points="2 17 12 22 22 17" />
-              <polyline points="2 12 12 17 22 12" />
-            </svg>
-          </div>
-          <h3 className="font-outfit text-base sm:text-lg font-bold text-slate-900">
-            Competitor Analysis & Where They Fail
-          </h3>
+          <IconLayers className="w-4 h-4 text-slate-500" />
+          <h2 className="font-outfit text-base sm:text-lg font-bold text-slate-900">
+            Competitors &amp; How You Can Stand Out
+          </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -124,206 +210,206 @@ export default function XRayResults({
             competitors.map((comp, idx) => (
               <div
                 key={idx}
-                className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col gap-2 hover:border-slate-300 transition"
+                className="editorial-card p-5 flex flex-col gap-2"
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-outfit text-sm font-extrabold text-slate-900">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-outfit text-sm font-bold text-slate-900">
                     {comp.name || `Competitor ${idx + 1}`}
                   </span>
-                  <span className="text-[10px] font-mono uppercase bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full font-bold">
-                    Market Gap
+                  <span className="text-[10px] font-mono uppercase bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded font-semibold">
+                    Gap to Win
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   {comp.gap}
                 </p>
               </div>
             ))
           ) : (
-            <div className="col-span-2 text-xs text-slate-500 italic p-4 bg-white rounded-2xl border border-slate-200">
-              No direct competitors indexed.
+            <div className="col-span-2 text-xs text-slate-500 p-4 editorial-card">
+              No direct competitors listed.
             </div>
           )}
         </div>
       </div>
 
-      {/* 4. Fatal Weakness vs Strategic Suggestion (Side-by-Side) */}
+      {/* 7. Core Risk vs Strategic Next Move */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Fatal Weakness Alert Card */}
-        <div className="rounded-3xl p-6 sm:p-7 bg-rose-50/70 border-2 border-rose-200 shadow-sm flex flex-col gap-3 relative overflow-hidden">
-          <div className="flex items-center gap-2 text-rose-800">
-            <div className="w-8 h-8 rounded-xl bg-rose-100 flex items-center justify-center font-bold text-sm">
-              ⚠️
-            </div>
-            <h3 className="font-outfit text-base sm:text-lg font-black tracking-tight">
-              Fatal Flaw & Execution Risk
+        <div className="editorial-card p-6 border-l-4 border-l-rose-500 flex flex-col gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700">
+              <IconAlert className="w-4 h-4" />
+            </span>
+            <h3 className="font-outfit text-base font-bold text-slate-900">
+              Biggest Single Risk
             </h3>
           </div>
-          <p className="text-xs sm:text-sm text-rose-900 leading-relaxed font-sans">
+          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
             {weakness}
           </p>
         </div>
 
-        {/* Concrete Pivot Suggestion Card */}
-        <div className="rounded-3xl p-6 sm:p-7 bg-emerald-50/70 border-2 border-emerald-200 shadow-sm flex flex-col gap-3 relative overflow-hidden">
-          <div className="flex items-center gap-2 text-emerald-800">
-            <div className="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center font-bold text-sm">
-              💡
-            </div>
-            <h3 className="font-outfit text-base sm:text-lg font-black tracking-tight">
-              10x Strategic Market Pivot
+        <div className="editorial-card p-6 border-l-4 border-l-emerald-600 flex flex-col gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
+              <IconLightbulb className="w-4 h-4" />
+            </span>
+            <h3 className="font-outfit text-base font-bold text-slate-900">
+              Top Recommendation to Strengthen
             </h3>
           </div>
-          <p className="text-xs sm:text-sm text-emerald-900 leading-relaxed font-sans">
+          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
             {suggestion}
           </p>
         </div>
       </div>
 
-      {/* 5. 60-Second Pitch Script Teleprompter Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-slate-200 relative overflow-hidden flex flex-col gap-4">
+      {/* 8. 60-Second Business Summary */}
+      <div className="editorial-card p-6 flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-2">
-            <span className="font-outfit text-base sm:text-lg font-bold text-slate-900">
-              🎙️ 60-Second Spoken Pitch Script
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700">
+              <IconMic className="w-4 h-4" />
             </span>
-            <span className="text-[11px] font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full border border-slate-200">
-              ~60 sec read
-            </span>
+            <div>
+              <h3 className="font-outfit text-base font-bold text-slate-900">
+                60-Second Business Summary
+              </h3>
+              <span className="text-[11px] font-mono text-slate-500">
+                ~1 minute spoken overview
+              </span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
+              type="button"
               onClick={() => setIsPrompterOpen(true)}
-              className="text-xs font-outfit font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="btn-secondary text-xs min-h-[36px]"
             >
-              <span>⏱️ Full Teleprompter Mode</span>
+              <IconClock className="w-3.5 h-3.5 text-slate-600" />
+              <span>Practice Reading</span>
             </button>
 
             <button
+              type="button"
               onClick={handleCopyScript}
-              className="text-xs font-outfit font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="btn-secondary text-xs min-h-[36px]"
             >
               {copied ? (
                 <>
-                  <span className="text-emerald-600 font-bold">✓ Copied</span>
+                  <IconCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <span className="text-emerald-700">Copied</span>
                 </>
               ) : (
                 <>
-                  <svg className="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                  </svg>
-                  <span>Copy Script</span>
+                  <IconCopy className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Copy Text</span>
                 </>
               )}
             </button>
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 font-sans text-sm sm:text-base text-slate-800 leading-relaxed italic">
+        <blockquote className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-base text-slate-800 leading-relaxed">
           &ldquo;{pitchScript}&rdquo;
-        </div>
+        </blockquote>
       </div>
 
-      {/* 6. 10-Slide Investor Deck Outline Grid */}
+      {/* 9. 10-Slide Business Plan Grid */}
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-outfit text-lg font-bold text-slate-900 flex items-center gap-2">
-              <span>📊 10-Slide Investor Deck Blueprint</span>
-              <span className="text-xs font-mono font-normal text-slate-500">
-                (Click any card to expand)
-              </span>
+            <h3 className="font-outfit text-lg font-bold text-slate-900">
+              10-Slide Business Plan
             </h3>
             <p className="text-xs text-slate-600 mt-0.5">
-              Structured sequence designed for investor hackathons and angel demo days.
+              A clear 10-slide outline for partners, lenders, or investors. Click any slide to expand.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
+              type="button"
               onClick={() => setIsPresenting(true)}
-              className="text-xs font-outfit font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-3 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="btn-secondary text-xs min-h-[36px]"
             >
-              <span>🖥️ Stage Mode</span>
+              <IconPresentation className="w-3.5 h-3.5 text-slate-600" />
+              <span>Present Slides</span>
             </button>
 
             <button
+              type="button"
               onClick={handleDownloadDeck}
               disabled={downloadingPdf}
-              className={`text-xs font-outfit font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer ${
-                isPro
-                  ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm hover:from-emerald-500 hover:to-teal-500"
-                  : "bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200"
-              }`}
+              className="btn-accent text-xs min-h-[36px]"
             >
               {downloadingPdf ? (
                 <>
-                  <svg className="animate-spin h-3.5 w-3.5" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                  </svg>
-                  <span>Generating PDF...</span>
+                  <IconSpinner className="w-3.5 h-3.5 animate-spin" />
+                  <span>Creating PDF...</span>
                 </>
               ) : (
-                <span>{isPro ? "📥 Download PDF Deck" : "🔒 Download PDF Deck (Pro)"}</span>
+                <>
+                  <IconDownload className="w-3.5 h-3.5" />
+                  <span>Download PDF Slides</span>
+                </>
               )}
             </button>
           </div>
         </div>
 
-        {/* 10 Slides Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {slideOutline && slideOutline.length > 0 ? (
             slideOutline.map((slide, idx) => {
               const isExpanded = activeSlide === idx;
               return (
-                <div
+                <button
+                  type="button"
                   key={idx}
                   onClick={() => setActiveSlide(isExpanded ? null : idx)}
-                  className={`rounded-2xl p-4 transition-all duration-200 cursor-pointer flex flex-col justify-between border ${
+                  aria-expanded={isExpanded}
+                  className={`text-left rounded-xl p-4 transition-all cursor-pointer flex flex-col justify-between border ${
                     isExpanded
-                      ? "bg-indigo-50/80 border-indigo-400 shadow-sm"
-                      : "bg-white border-slate-200 hover:border-slate-300 shadow-xs"
+                      ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+                      : "bg-white border-slate-200 hover:border-slate-300 text-slate-900"
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="font-mono text-[10px] font-bold text-slate-400">
+                      <span className={`font-mono text-[10px] font-bold ${isExpanded ? "text-emerald-400" : "text-slate-400"}`}>
                         SLIDE {String(idx + 1).padStart(2, "0")}
                       </span>
-                      <span className="text-[10px] text-slate-400">
-                        {isExpanded ? "▲" : "▼"}
-                      </span>
+                      <IconChevron
+                        direction={isExpanded ? "up" : "down"}
+                        className={`w-3.5 h-3.5 ${isExpanded ? "text-slate-300" : "text-slate-400"}`}
+                      />
                     </div>
 
-                    <h4 className="font-outfit text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                    <h4 className="font-outfit text-sm font-bold leading-snug">
                       {slide.title}
                     </h4>
 
-                    {/* Bullet points */}
-                    <ul className={`mt-2 space-y-1.5 text-xs text-slate-600 ${isExpanded ? "block" : "hidden sm:block"}`}>
+                    <ul className={`mt-2.5 space-y-1.5 text-xs ${isExpanded ? "text-slate-200 block" : "text-slate-600 hidden sm:block"}`}>
                       {slide.bullets && slide.bullets.map((bullet, bIdx) => (
                         <li key={bIdx} className="flex items-start gap-1.5">
-                          <span className="text-emerald-600 font-bold shrink-0">•</span>
-                          <span className="line-clamp-2">{bullet}</span>
+                          <span className={`${isExpanded ? "text-emerald-400" : "text-emerald-600"} font-bold shrink-0`}>•</span>
+                          <span className={isExpanded ? "" : "line-clamp-2"}>{bullet}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
-                </div>
+                </button>
               );
             })
           ) : (
-            <div className="col-span-5 text-xs text-slate-500 italic p-4 bg-white rounded-2xl border border-slate-200">
+            <div className="col-span-5 text-xs text-slate-500 p-4 editorial-card">
               No slide outline available.
             </div>
           )}
         </div>
       </div>
 
-      {/* Fullscreen Stage Presentation Mode */}
       {isPresenting && (
         <DeckPresenter
           slides={slideOutline}
@@ -332,7 +418,6 @@ export default function XRayResults({
         />
       )}
 
-      {/* 60-Second Auto-Scrolling Teleprompter Studio */}
       {isPrompterOpen && (
         <TeleprompterModal
           script={pitchScript}

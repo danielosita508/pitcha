@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import LockOverlay from "./LockOverlay";
+import { IconClock, IconSpinner, IconAlert, IconLightbulb } from "./Icons";
 
 export default function DemoTimeline({
   idea,
-  isPro,
-  onUpgradeClick,
   savedDemoScript,
   onSaveDemoScript,
   market = "nigeria",
@@ -15,53 +13,47 @@ export default function DemoTimeline({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Default preview demo steps for when script isn't loaded yet
   const previewSteps = [
     {
       time: "00:00 - 00:30",
-      cue: "[HOOK & STAGE ENTRY]",
-      action: "Stand center stage, make eye contact, hold up phone showing mobile interface.",
-      speech: "70% of market traders in Lagos lose up to 15% of revenue simply because inventory tracking is trapped on torn paper receipts. We built Pitcha to fix that in 5 seconds.",
-      directorNote: "Speak slowly, don't rush. Let the opening statistic land before tapping the screen.",
+      cue: "OPENING & HOOK",
+      action: "Introduce yourself, make eye contact, and state the real customer problem clearly.",
+      speech: "Many local shop owners lose track of sales and stock because everything is written on loose paper. We built a simple tool that fixes that in seconds.",
+      directorNote: "Speak calmly and clearly. Let the problem sink in before showing your product.",
     },
     {
       time: "00:30 - 01:15",
-      cue: "[LIVE PRODUCT DEMO]",
-      action: "Screen share live phone view. Speak a 5-second voice note into WhatsApp.",
-      speech: "Watch this. The vendor speaks: 'Sold 3 bags of rice to Mama Chidi, ₦150k paid, ₦50k credit'. Instantly, the ledger balances, sends an SMS receipt, and updates inventory.",
-      directorNote: "Pause after the AI generates the receipt so judges hear the confirmation chime.",
+      cue: "SHOW HOW IT WORKS",
+      action: "Show a quick live example or screenshot of a customer using your product.",
+      speech: "Watch how easy it is: a shop owner sends a quick message or voice note, and our system automatically updates stock, balances the daily total, and sends a receipt.",
+      directorNote: "Keep the walkthrough simple and focus on the main benefit to the customer.",
     },
     {
       time: "01:15 - 02:00",
-      cue: "[BUSINESS MODEL & TRACTION]",
-      action: "Switch slide to traction metrics: 450 beta vendors, ₦18M processed.",
-      speech: "In 3 weeks in Yaba, 450 vendors logged ₦18 million in transactions. We take 0.5% per digital invoice with instant settlement on Stellar Testnet.",
-      directorNote: "Point directly at the unit economics metric on the slide.",
+      cue: "HOW YOU MAKE MONEY",
+      action: "Share your pricing, early customer numbers, and simple monthly revenue.",
+      speech: "In our early rollout, 450 businesses used the tool to record ₦18 million in sales. We charge a small, affordable fee per digital invoice with instant mobile money settlement.",
+      directorNote: "Use clear, real numbers that anyone can verify quickly.",
     },
     {
       time: "02:00 - 02:45",
-      cue: "[DEFENSIBILITY & ROADMAP]",
-      action: "Show the offline-sync architecture slide. Emphasize SMS & USSD fallback.",
-      speech: "Unlike foreign SaaS tools, our proprietary compression runs over 2G edge networks and syncs automatically when signal returns.",
-      directorNote: "Tone must shift to high confidence and technical rigor.",
+      cue: "HOW YOU GROW & STAND OUT",
+      action: "Explain why customers stay with you and how you plan to expand to more areas.",
+      speech: "Unlike foreign tools that are too complex or expensive, ours works on everyday phones with low data and speaks the language our customers use daily.",
+      directorNote: "Highlight your practical advantage and clear path to reaching more customers.",
     },
     {
       time: "02:45 - 03:00",
-      cue: "[THE ASK & CLOSE]",
-      action: "Display contact info and hackathon demo QR code. Smile and bow.",
-      speech: "We are Pitcha. We are digitizing informal African commerce. Join us or judge us — thank you!",
-      directorNote: "Hold the final pose for 3 seconds while applause starts.",
+      cue: "CLEAR NEXT STEP",
+      action: "Share your contact details and clearly state what partnership or support you are looking for.",
+      speech: "We are expanding across new markets and looking for distribution partners to reach the next 10,000 business owners. Thank you!",
+      directorNote: "End with confidence and leave time for questions.",
     },
   ];
 
   async function handleGenerateDemoScript() {
     if (!idea || idea.trim().length < 10) {
-      setError("Please input a valid startup idea with at least 10 characters above.");
-      return;
-    }
-
-    if (!isPro) {
-      onUpgradeClick();
+      setError("Please enter a business idea with at least 10 characters above first.");
       return;
     }
 
@@ -77,7 +69,7 @@ export default function DemoTimeline({
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Failed to generate stage demo script.");
+        throw new Error(data.error || "Failed to create walkthrough script.");
       }
 
       setDemoScript(data);
@@ -94,123 +86,97 @@ export default function DemoTimeline({
   const activeSteps = demoScript?.steps || previewSteps;
 
   return (
-    <section className="w-full flex flex-col gap-6 pt-4">
+    <section className="w-full flex flex-col gap-5 pt-2">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xl sm:text-2xl font-black text-slate-900">
-              🎬 Second-by-Second Stage Demo Script
-            </span>
-            <span className="text-xs bg-amber-50 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full font-bold">
-              Pro Feature
-            </span>
-          </div>
+          <h2 className="font-outfit text-xl font-extrabold text-slate-900">
+            3-Minute Business Walkthrough Script
+          </h2>
           <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            Complete 3-minute stage choreography: presenter actions, exact spoken words, and vocal coaching cues.
+            A clear step-by-step talking guide for presenting your business to partners, customers, or investors.
           </p>
         </div>
 
-        {isPro && (
-          <button
-            onClick={handleGenerateDemoScript}
-            disabled={loading}
-            className="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
-          >
-            {loading ? (
-              <>
-                <svg className="animate-spin h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                </svg>
-                <span>Choreographing Stage Demo...</span>
-              </>
-            ) : (
-              <>
-                <span>{demoScript ? "Regenerate Demo Script" : "Generate Demo Script"}</span>
-                <span>⏱️</span>
-              </>
-            )}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={handleGenerateDemoScript}
+          disabled={loading}
+          className="btn-primary text-xs sm:text-sm"
+        >
+          {loading ? (
+            <>
+              <IconSpinner className="w-4 h-4 animate-spin" />
+              <span>Writing Walkthrough Script...</span>
+            </>
+          ) : (
+            <>
+              <IconClock className="w-4 h-4" />
+              <span>{demoScript ? "Regenerate Script" : "Create Custom Script"}</span>
+            </>
+          )}
+        </button>
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs sm:text-sm shadow-xs">
-          ⚠️ {error}
+        <div role="alert" className="editorial-card border-l-4 border-l-rose-600 p-4 text-rose-800 text-xs sm:text-sm flex items-center gap-2.5">
+          <IconAlert className="w-4 h-4 text-rose-600 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
       {/* Timeline Container */}
-      <div className="relative bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm overflow-hidden">
-        {/* If Free user, overlay lock */}
-        {!isPro && (
-          <LockOverlay
-            title="Unlock Second-by-Second Demo Script"
-            subtitle="Upgrade to Pro with Pollar to generate a bespoke 3-minute stage presentation script with director cues and vocal guidance."
-            onUpgradeClick={onUpgradeClick}
-            badgeText="Pro Only"
-          />
-        )}
-
-        {/* Duration / Hook Summary */}
-        <div className="mb-8 p-4 bg-slate-50 border border-slate-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
-          <div className="flex items-center gap-2">
-            <span className="text-lg">🎯</span>
-            <span className="text-xs sm:text-sm text-slate-700">
-              <strong>Target Duration:</strong> 3 Minutes (180 Seconds) • High-Impact Hackathon Presentation
+      <div className="editorial-card p-6 sm:p-8">
+        <div className="mb-8 p-4 editorial-subpanel flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700">
+            <IconClock className="w-4 h-4 text-slate-500 shrink-0" />
+            <span>
+              <strong className="text-slate-900">Length:</strong> 3 Minutes (180 Seconds) · Structured Walkthrough
             </span>
           </div>
           {demoScript?.openingHook && (
-            <span className="text-xs text-emerald-800 font-semibold italic">
-              Hook: &ldquo;{demoScript.openingHook}&rdquo;
+            <span className="text-xs text-emerald-800 font-medium italic">
+              Opening Line: &ldquo;{demoScript.openingHook}&rdquo;
             </span>
           )}
         </div>
 
-        {/* Vertical Timeline Rail */}
-        <div className="relative pl-6 sm:pl-8 border-l-2 border-slate-200 space-y-8 sm:space-y-10 my-4">
+        <div className="relative pl-6 sm:pl-8 border-l-2 border-slate-200 space-y-6 sm:space-y-8 my-2">
           {activeSteps.map((step, idx) => (
-            <div key={idx} className="relative group">
-              {/* Timeline Node Bead */}
-              <div className="absolute -left-[31px] sm:-left-[39px] top-1.5 w-4 h-4 rounded-full bg-white border-2 border-emerald-500 shadow-xs flex items-center justify-center">
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-              </div>
+            <div key={idx} className="relative">
+              <div className="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-900" />
 
-              {/* Step Card Content */}
-              <div className="bg-slate-50/80 border border-slate-200 rounded-xl p-5 hover:border-slate-300 transition shadow-xs">
-                {/* Meta Header */}
+              <div className="editorial-subpanel p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2.5 py-0.5 rounded-md">
-                      ⏱️ {step.time}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-semibold text-slate-800 bg-white border border-slate-200 px-2.5 py-0.5 rounded-md">
+                      {step.time}
                     </span>
-                    <span className="text-[11px] font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md uppercase">
+                    <span className="text-[11px] font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md uppercase">
                       {step.cue}
                     </span>
                   </div>
 
-                  <span className="text-[10px] text-slate-500 font-mono">
+                  <span className="text-[11px] text-slate-400 font-mono">
                     Step {idx + 1} of {activeSteps.length}
                   </span>
                 </div>
 
-                {/* Physical Action Cue */}
-                <div className="text-xs text-slate-700 mb-3 flex items-start gap-2 bg-white p-2.5 rounded-lg border border-slate-200">
-                  <span className="text-slate-900 font-bold">🎬 STAGE ACTION:</span>
-                  <span className="text-slate-700">{step.action}</span>
+                <div className="text-xs text-slate-700 mb-3 bg-white p-3 rounded-lg border border-slate-200">
+                  <span className="font-mono font-bold text-slate-900 uppercase tracking-wider mr-1.5">
+                    What to show:
+                  </span>
+                  <span>{step.action}</span>
                 </div>
 
-                {/* Spoken Word Lines */}
-                <div className="text-sm sm:text-base text-slate-900 font-medium leading-relaxed italic bg-white p-3.5 rounded-xl border border-slate-200 mb-3 shadow-xs">
+                <blockquote className="text-sm sm:text-base text-slate-900 font-medium leading-relaxed bg-white p-3.5 rounded-lg border border-slate-200 mb-3">
                   &ldquo;{step.speech}&rdquo;
-                </div>
+                </blockquote>
 
-                {/* Director Coaching Note */}
-                <div className="text-xs text-emerald-800 flex items-start gap-1.5 pt-1">
-                  <span>💡</span>
+                <div className="text-xs text-slate-600 flex items-start gap-1.5 pt-0.5">
+                  <IconLightbulb className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
                   <span>
-                    <strong>Pitch Coach Note:</strong> {step.directorNote}
+                    <strong className="text-slate-800">Tip:</strong> {step.directorNote}
                   </span>
                 </div>
               </div>

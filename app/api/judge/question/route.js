@@ -49,18 +49,18 @@ export async function POST(request) {
 
     // 5. Construct prompt for Gemini with market lens
     const prompt = `
-Startup Idea:
+Business Idea:
 "${idea.trim()}"
 
-Target Ecosystem:
+Target Market:
 ${market.name} (${market.currency})
-Market Realities: ${market.context}
+Local Context: ${market.context}
 
-As ${judgeConfig.name} (${judgeConfig.role}) evaluating this idea in the ${market.name} market, ask the founder ONE tough, direct, specific question challenging their idea.
+As ${judgeConfig.name} (${judgeConfig.role}) helping a business owner expand this idea in ${market.name}, ask ONE clear, practical question in plain language to help them think through an important detail.
 Requirements:
-- The question must be 1 to 2 sentences maximum.
-- Be specific to this startup idea and the ${market.name} operating context (do NOT ask a generic question).
-- Speak directly to the founder in your authentic judging voice.
+- 1 to 2 sentences maximum, in simple everyday English.
+- Specific to this business idea and the ${market.name} market.
+- Helpful, direct, and grounded in real-world business operations or customers.
 
 Return ONLY a JSON object with this exact shape:
 {

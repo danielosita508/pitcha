@@ -1,18 +1,84 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import LockOverlay from "./LockOverlay";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import {
+  IconCpu,
+  IconBriefcase,
+  IconUsers,
+  IconMessageCircle,
+  IconVolume,
+  IconMic,
+  IconSpinner,
+  IconArrowRight,
+  IconLightbulb,
+  IconAlert,
+  IconCheck,
+  IconRotateCcw,
+} from "./Icons";
+
+const emptySubscribe = () => () => {};
+
+const ADVISOR_META = {
+  ada: {
+    id: "ada",
+    name: "Ada",
+    initial: "A",
+    role: "Operations & Tech Advisor",
+    badge: "Tools & Operations",
+    Icon: IconCpu,
+    avatarBg: "bg-cyan-50 text-cyan-800 border-cyan-200",
+    badgeBg: "bg-cyan-50 text-cyan-800 border-cyan-200",
+    borderAccent: "border-l-cyan-600",
+    description:
+      "Reviews how your product works day-to-day, stays reliable, and scales smoothly.",
+  },
+  tunde: {
+    id: "tunde",
+    name: "Tunde",
+    initial: "T",
+    role: "Business & Money Advisor",
+    badge: "Pricing & Profit",
+    Icon: IconBriefcase,
+    avatarBg: "bg-amber-50 text-amber-800 border-amber-200",
+    badgeBg: "bg-amber-50 text-amber-800 border-amber-200",
+    borderAccent: "border-l-amber-500",
+    description:
+      "Focuses on clear pricing, winning paying customers, and keeping healthy cashflow.",
+  },
+  sarah: {
+    id: "sarah",
+    name: "Sarah",
+    initial: "S",
+    role: "Customer & Growth Advisor",
+    badge: "Ease of Use & Trust",
+    Icon: IconUsers,
+    avatarBg: "bg-rose-50 text-rose-800 border-rose-200",
+    badgeBg: "bg-rose-50 text-rose-800 border-rose-200",
+    borderAccent: "border-l-rose-500",
+    description:
+      "Makes sure everyday customers can easily understand, trust, and use your business.",
+  },
+};
 
 export default function JudgeSimulator({
   idea,
-  isPro,
-  judgeCount,
-  onRecordQuestion,
-  onUpgradeClick,
   savedJudgeData,
   onSaveJudgeData,
+  savedPanelReview,
+  onSavePanelReview,
   market = "nigeria",
 }) {
+  // Panel Review + Live Discussion Sidebar State
+  const [panelReview, setPanelReview] = useState(savedPanelReview || null);
+  const [loadingPanel, setLoadingPanel] = useState(false);
+  const [panelError, setPanelError] = useState("");
+  const [visibleMessageCount, setVisibleMessageCount] = useState(() =>
+    savedPanelReview?.discussion ? savedPanelReview.discussion.length : 0
+  );
+  const [isStreamingDiscussion, setIsStreamingDiscussion] = useState(false);
+  const discussionEndRef = useRef(null);
+
+  // 1-on-1 Q&A Practice State
   const [selectedJudge, setSelectedJudge] = useState("ada");
   const [question, setQuestion] = useState(savedJudgeData?.question || "");
   const [answer, setAnswer] = useState(savedJudgeData?.answer || "");
@@ -21,28 +87,30 @@ export default function JudgeSimulator({
   const [loadingScore, setLoadingScore] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  // Voice Interaction States
+  // Voice Interaction State
   const [isListening, setIsListening] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [speechSupported, setSpeechSupported] = useState(false);
-  const [synthSupported, setSynthSupported] = useState(false);
+  const [speakingKey, setSpeakingKey] = useState(null);
+  const speechSupported = useSyncExternalStore(
+    emptySubscribe,
+    () => Boolean(window.SpeechRecognition || window.webkitSpeechRecognition),
+    () => false
+  );
+  const synthSupported = useSyncExternalStore(
+    emptySubscribe,
+    () => "speechSynthesis" in window,
+    () => false
+  );
   const recognitionRef = useRef(null);
 
-  // Check browser speech capabilities on mount
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const SpeechRecognition =
-        window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SpeechRecognition) {
-        setSpeechSupported(true);
-      }
-      if ("speechSynthesis" in window) {
-        setSynthSupported(true);
-      }
+  function stopSpeaking() {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
     }
+    setSpeakingKey(null);
+  }
 
+  useEffect(() => {
     return () => {
-      // Clean up any active speech or recognition on unmount
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -54,47 +122,63 @@ export default function JudgeSimulator({
     };
   }, []);
 
-  // Stop speaking whenever the question or judge changes
+  // Sequentially reveal individual advisor discussion messages in the sidebar
+  // before displaying the final conclusion
   useEffect(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-    }
-  }, [selectedJudge, question]);
+    if (!isStreamingDiscussion || !panelReview?.discussion) return;
 
-  // Voice Judge Text-to-Speech handler
-  function handleSpeakText(textToSpeak, judgeId) {
+    const total = panelReview.discussion.length;
+    if (visibleMessageCount >= total) {
+      const doneTimer = setTimeout(() => {
+        setIsStreamingDiscussion(false);
+      }, 400);
+      return () => clearTimeout(doneTimer);
+    }
+
+    const timer = setTimeout(() => {
+      setVisibleMessageCount((prev) => prev + 1);
+    }, 1100);
+
+    return () => clearTimeout(timer);
+  }, [isStreamingDiscussion, visibleMessageCount, panelReview]);
+
+  // Keep sidebar scrolled to newest message while streaming
+  useEffect(() => {
+    if (isStreamingDiscussion && discussionEndRef.current) {
+      discussionEndRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [visibleMessageCount, isStreamingDiscussion]);
+
+  function handleSpeakText(textToSpeak, judgeId, key) {
     if (!synthSupported || !textToSpeak) return;
 
-    if (isSpeaking) {
+    if (speakingKey === key) {
       window.speechSynthesis.cancel();
-      setIsSpeaking(false);
+      setSpeakingKey(null);
       return;
     }
 
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(textToSpeak);
 
-    // Persona-tuned voice attributes
     if (judgeId === "ada") {
-      utterance.pitch = 1.1;
-      utterance.rate = 1.05;
+      utterance.pitch = 1.08;
+      utterance.rate = 1.04;
     } else if (judgeId === "tunde") {
-      utterance.pitch = 0.9;
-      utterance.rate = 1.12;
-    } else if (judgeId === "sarah") {
+      utterance.pitch = 0.92;
+      utterance.rate = 1.06;
+    } else {
       utterance.pitch = 1.0;
       utterance.rate = 0.98;
     }
 
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
+    utterance.onstart = () => setSpeakingKey(key);
+    utterance.onend = () => setSpeakingKey(null);
+    utterance.onerror = () => setSpeakingKey(null);
 
     window.speechSynthesis.speak(utterance);
   }
 
-  // Voice Input Speech-to-Text handler
   function handleToggleListening() {
     if (!speechSupported) return;
 
@@ -127,12 +211,11 @@ export default function JudgeSimulator({
           transcript += event.results[i][0].transcript;
         }
         if (transcript) {
-          setAnswer((prev) => transcript);
+          setAnswer(transcript);
         }
       };
 
       recognition.onerror = (event) => {
-        console.error("Speech recognition error:", event.error);
         if (event.error === "not-allowed") {
           setErrorMessage("Microphone permission denied. Please allow microphone access to speak.");
         }
@@ -145,64 +228,73 @@ export default function JudgeSimulator({
 
       recognitionRef.current = recognition;
       recognition.start();
-    } catch (err) {
-      console.error("Error starting speech recognition:", err);
+    } catch {
       setIsListening(false);
     }
   }
 
-  // Judge personas conforming to DESIGN_SYSTEM.md 5.5
-  const judges = [
-    {
-      id: "ada",
-      name: "Ada",
-      role: "Strict Technical Judge",
-      badge: "TECH ARCHITECTURE & SECURITY",
-      icon: "⚡",
-      accentColor: "border-cyan-500 text-cyan-700",
-      badgeBg: "bg-cyan-50 text-cyan-800 border-cyan-300",
-      description: "Tears down databases, offline syncing, scalability, and naive architecture.",
-      freeAvailable: true,
-    },
-    {
-      id: "tunde",
-      name: "Tunde",
-      role: "Business & Revenue Judge",
-      badge: "UNIT ECONOMICS & CASHFLOW",
-      icon: "💼",
-      accentColor: "border-amber-500 text-amber-700",
-      badgeBg: "bg-amber-50 text-amber-800 border-amber-300",
-      description: "Demands realistic CAC, Naira pricing, collection habits, and immediate margins.",
-      freeAvailable: false,
-    },
-    {
-      id: "sarah",
-      name: "Sarah",
-      role: "Product & Usability Judge",
-      badge: "GRASSROOTS UX & SIMPLICITY",
-      icon: "🎯",
-      accentColor: "border-pink-500 text-pink-700",
-      badgeBg: "bg-pink-50 text-pink-800 border-pink-300",
-      description: "Tests if a non-technical trader in Balogun market can use it without a tutorial.",
-      freeAvailable: false,
-    },
-  ];
+  // Run full 3-advisor board review + sidebar discussion
+  async function handleRunPanelReview() {
+    if (!idea || idea.trim().length < 10) {
+      setPanelError("Please enter or speak a business idea with at least 10 characters above first.");
+      return;
+    }
 
-  const currentJudgeConfig = judges.find((j) => j.id === selectedJudge) || judges[0];
-  const isJudgeGated = !isPro && !currentJudgeConfig.freeAvailable;
-  const isQuestionLimitReached = !isPro && judgeCount >= 1 && !question;
+    stopSpeaking();
+    setLoadingPanel(true);
+    setPanelError("");
 
-  // 1. Fetch Question from Judge
+    try {
+      const res = await fetch("/api/judge/panel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          idea: idea.trim(),
+          market,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to generate advisor board review.");
+      }
+
+      setPanelReview(data);
+      setVisibleMessageCount(data.discussion?.length ? 1 : 0);
+      setIsStreamingDiscussion(Boolean(data.discussion?.length));
+      if (onSavePanelReview) {
+        onSavePanelReview(data);
+      }
+    } catch (err) {
+      setPanelError(err.message || "Something went wrong generating the review.");
+    } finally {
+      setLoadingPanel(false);
+    }
+  }
+
+  function handleReplayDiscussion() {
+    if (!panelReview?.discussion?.length) return;
+    setVisibleMessageCount(1);
+    setIsStreamingDiscussion(true);
+  }
+
+  function handleSkipToConclusion() {
+    if (!panelReview?.discussion) return;
+    setVisibleMessageCount(panelReview.discussion.length);
+    setIsStreamingDiscussion(false);
+  }
+
+  const judges = [ADVISOR_META.ada, ADVISOR_META.tunde, ADVISOR_META.sarah];
+  const currentJudgeConfig = ADVISOR_META[selectedJudge] || ADVISOR_META.ada;
+  const CurrentAdvisorIcon = currentJudgeConfig.Icon;
+
   async function handleGetQuestion() {
     if (!idea || idea.trim().length < 10) {
-      setErrorMessage("Please enter an idea with at least 10 characters above first.");
-      return;
-    }
-    if (isJudgeGated || isQuestionLimitReached) {
-      onUpgradeClick();
+      setErrorMessage("Please enter a business idea with at least 10 characters above first.");
       return;
     }
 
+    stopSpeaking();
     setLoadingQuestion(true);
     setErrorMessage("");
     setScoreResult(null);
@@ -225,7 +317,6 @@ export default function JudgeSimulator({
 
       setQuestion(data.question);
       setAnswer("");
-      onRecordQuestion();
 
       if (onSaveJudgeData) {
         onSaveJudgeData({
@@ -242,7 +333,6 @@ export default function JudgeSimulator({
     }
   }
 
-  // 2. Submit Founder Answer to Judge
   async function handleSubmitAnswer(e) {
     e.preventDefault();
     if (!answer.trim() || loadingScore) return;
@@ -285,358 +375,620 @@ export default function JudgeSimulator({
     }
   }
 
+  const totalMessages = panelReview?.discussion?.length || 0;
+  const visibleMessages = panelReview?.discussion
+    ? panelReview.discussion.slice(0, visibleMessageCount)
+    : [];
+  const discussionFinished =
+    Boolean(panelReview) && !isStreamingDiscussion && visibleMessageCount >= totalMessages;
+
   return (
-    <section className="w-full flex flex-col gap-6 pt-4">
-      {/* Arena Title */}
-      <div className="flex flex-col gap-1 border-b border-slate-200 pb-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-xl sm:text-2xl font-black text-slate-900">
-              🥊 AI Judge Simulator
-            </span>
-            <span className="text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-full font-bold">
-              The Headline Arena
-            </span>
-          </div>
-          <span className="text-xs text-slate-500 font-medium">
-            {isPro ? "Unlimited Pro Questions" : `Free Questions: ${Math.max(0, 1 - judgeCount)} left`}
-          </span>
-        </div>
-        <p className="text-xs sm:text-sm text-slate-600">
-          Face 3 ruthless African judges with distinct scrutiny angles. Free tier includes Ada; Pro unlocks Tunde & Sarah.
-        </p>
-      </div>
-
-      {/* 3 Judge Selector Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {judges.map((j) => {
-          const isSelected = selectedJudge === j.id;
-          const isLocked = !isPro && !j.freeAvailable;
-
-          return (
-            <div
-              key={j.id}
-              onClick={() => {
-                if (isLocked) {
-                  onUpgradeClick();
-                } else {
-                  setSelectedJudge(j.id);
-                  setQuestion("");
-                  setAnswer("");
-                  setScoreResult(null);
-                }
-              }}
-              className={`relative cursor-pointer rounded-2xl p-5 border transition-all ${
-                isSelected
-                  ? `bg-white ${j.accentColor} border-2 shadow-md`
-                  : "bg-white hover:bg-slate-50 border-slate-200 shadow-xs"
-              }`}
-            >
-              {/* Lock Badge if gated */}
-              {isLocked && (
-                <div className="absolute top-3 right-3 bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 shadow-xs">
-                  <span>🔒</span>
-                  <span>Pro Only</span>
-                </div>
-              )}
-
-              <div className="flex items-center gap-3 mb-2">
-                <span className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-xl border border-slate-200">
-                  {j.icon}
-                </span>
-                <div>
-                  <h4 className="font-extrabold text-slate-900 text-base leading-tight">
-                    {j.name}
-                  </h4>
-                  <p className="text-xs text-slate-500">{j.role}</p>
-                </div>
-              </div>
-
-              <div className={`inline-block text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full border mb-3 ${j.badgeBg}`}>
-                {j.badge}
-              </div>
-
-              <p className="text-xs text-slate-600 leading-relaxed">
-                {j.description}
-              </p>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Error alert toast */}
-      {errorMessage && (
-        <div className="bg-rose-50 border border-rose-300 text-rose-800 p-4 rounded-xl text-xs sm:text-sm flex items-center justify-between gap-3 shadow-xs">
-          <span>⚠️ {errorMessage}</span>
-          <button
-            onClick={() => setErrorMessage("")}
-            className="text-xs font-bold underline cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
-
-      {/* Active Judge Arena Box */}
-      <div className="relative bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm overflow-hidden">
-        {/* If selected judge is locked or free question limit reached */}
-        {isJudgeGated ? (
-          <LockOverlay
-            title={`Unlock ${currentJudgeConfig.name} (${currentJudgeConfig.role})`}
-            subtitle="Upgrade to Pro to practice against all 3 judges with unlimited follow-up interrogations."
-            onUpgradeClick={onUpgradeClick}
-            badgeText="Judge Locked"
-          />
-        ) : isQuestionLimitReached ? (
-          <LockOverlay
-            title="Free Judge Question Limit Reached"
-            subtitle="You have used your 1 free judge question. Upgrade to Pro to face unlimited questions from Ada, Tunde, and Sarah."
-            onUpgradeClick={onUpgradeClick}
-            badgeText="1 Free Question Used"
-          />
-        ) : null}
-
-        {/* Header for Active Judge */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
-          <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-xl bg-slate-100 text-xl flex items-center justify-center border border-slate-200">
-              {currentJudgeConfig.icon}
-            </span>
+    <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* LEFT MAIN COLUMN: Full 3-Advisor Detailed Reviews + 1-on-1 Practice */}
+      <div className="lg:col-span-8 flex flex-col gap-8">
+        {/* 1. Full 3-Advisor Board Review Launcher */}
+        <section className="editorial-card p-6 flex flex-col gap-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
             <div>
-              <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                <span>Facing Judge {currentJudgeConfig.name}</span>
-                <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${currentJudgeConfig.badgeBg}`}>
-                  Active
-                </span>
-              </h3>
-              <p className="text-xs text-slate-500">
-                {currentJudgeConfig.description}
+              <span className="section-eyebrow text-emerald-700 block mb-1">
+                Full Advisory Board Review
+              </span>
+              <h2 className="font-outfit text-lg sm:text-xl font-extrabold text-slate-900">
+                Detailed 3-Advisor Review &amp; Advice
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                Ada, Tunde, and Sarah discuss your business individually in the sidebar before delivering their detailed reviews, practical advice, and final conclusion.
               </p>
             </div>
-          </div>
 
-          {!question && (
             <button
-              onClick={handleGetQuestion}
-              disabled={loadingQuestion}
-              className="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+              type="button"
+              onClick={handleRunPanelReview}
+              disabled={loadingPanel}
+              className="btn-primary shrink-0"
             >
-              {loadingQuestion ? (
+              {loadingPanel ? (
                 <>
-                  <svg className="animate-spin h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                  </svg>
-                  <span>{currentJudgeConfig.name} is thinking...</span>
+                  <IconSpinner className="w-4 h-4 animate-spin" />
+                  <span>Convening Advisors...</span>
                 </>
               ) : (
                 <>
-                  <span>Ask {currentJudgeConfig.name} a Question</span>
-                  <span>⚡</span>
+                  <span>{panelReview ? "Re-run Board Review" : "Start 3-Advisor Review"}</span>
+                  <IconArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
-          )}
-        </div>
+          </div>
 
-        {/* If question has been retrieved */}
-        {question ? (
-          <div className="flex flex-col gap-6">
-            {/* The Judge's Hard Question */}
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 shadow-inner flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase font-bold text-indigo-700 tracking-widest block">
-                  Question from {currentJudgeConfig.name}:
-                </span>
-
-                {/* Voice Judge Read Aloud Button */}
-                {synthSupported && (
-                  <button
-                    type="button"
-                    onClick={() => handleSpeakText(question, currentJudgeConfig.id)}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      isSpeaking
-                        ? "bg-indigo-600 text-white shadow-sm animate-pulse"
-                        : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-xs"
-                    }`}
-                    title="Listen to Judge speak"
-                  >
-                    <span>{isSpeaking ? "🔊 Playing..." : "🔈 Listen"}</span>
-                  </button>
-                )}
-              </div>
-
-              <p className="text-base sm:text-lg text-slate-900 font-semibold leading-relaxed">
-                &ldquo;{question}&rdquo;
-              </p>
+          {panelError && (
+            <div role="alert" className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-800 flex items-center gap-2.5">
+              <IconAlert className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{panelError}</span>
             </div>
+          )}
 
-            {/* Founder Answer Form */}
-            <form onSubmit={handleSubmitAnswer} className="flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <label htmlFor="founder-answer" className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Your Answer to {currentJudgeConfig.name}
-                </label>
-
-                {/* Voice Input Button (Speech-to-Text) */}
-                {speechSupported && (
-                  <button
-                    type="button"
-                    onClick={handleToggleListening}
-                    className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      isListening
-                        ? "bg-red-50 text-red-700 border border-red-300 animate-pulse shadow-xs"
-                        : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-xs"
-                    }`}
-                  >
-                    <span className={isListening ? "animate-ping inline-block w-2 h-2 rounded-full bg-red-600 mr-1" : ""}>
-                      {isListening ? "🎙️ Recording (Tap to Stop)" : "🎙️ Speak Answer"}
-                    </span>
-                  </button>
-                )}
+          {/* Status Banner while advisors are actively discussing in sidebar */}
+          {loadingPanel && (
+            <div role="status" className="editorial-subpanel p-5 flex items-center gap-3">
+              <IconSpinner className="w-5 h-5 text-slate-900 animate-spin shrink-0" />
+              <div>
+                <p className="text-sm font-outfit font-bold text-slate-900">
+                  Ada, Tunde, and Sarah are reviewing your business...
+                </p>
+                <p className="text-xs text-slate-600">
+                  Preparing their individual discussion, detailed written reviews, and final conclusion.
+                </p>
               </div>
+            </div>
+          )}
 
-              <div className="relative">
-                <textarea
-                  id="founder-answer"
-                  rows={3}
-                  value={answer}
-                  onChange={(e) => setAnswer(e.target.value)}
-                  placeholder={
-                    isListening
-                      ? "Listening to your voice... speak your pitch defense now!"
-                      : "Give a direct, concrete answer without buzzwords..."
-                  }
-                  className={`w-full bg-slate-50 border rounded-xl p-4 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none resize-none leading-relaxed transition-all ${
-                    isListening
-                      ? "border-red-500 ring-2 ring-red-200"
-                      : "border-slate-300 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200"
-                  }`}
-                />
-                {isListening && (
-                  <div className="absolute bottom-3 right-3 flex items-center gap-1.5 text-[11px] text-red-700 bg-red-50 px-2 py-0.5 rounded border border-red-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse"></span>
-                    <span>Transcribing live speech...</span>
+          {!loadingPanel && panelReview && isStreamingDiscussion && (
+            <div className="editorial-subpanel p-5 border-l-4 border-l-slate-900 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse shrink-0" />
+                <div>
+                  <p className="text-sm font-outfit font-bold text-slate-900">
+                    Advisors are discussing your business in the sidebar ({visibleMessageCount}/{totalMessages})
+                  </p>
+                  <p className="text-xs text-slate-600">
+                    Watch each advisor share their individual thoughts before the final conclusion appears.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleSkipToConclusion}
+                className="btn-secondary text-xs min-h-[34px]"
+              >
+                Skip to Conclusion
+              </button>
+            </div>
+          )}
+
+          {/* Final Conclusion + Detailed Reviews (revealed once discussion finishes) */}
+          {!loadingPanel && discussionFinished && (
+            <div className="flex flex-col gap-6 animate-fadeIn">
+              {/* Board Conclusion Summary */}
+              {panelReview.conclusion && (
+                <div className="bg-slate-900 text-white rounded-xl p-6 flex flex-col gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400 block mb-1">
+                        Final Board Conclusion
+                      </span>
+                      <h3 className="font-outfit text-lg sm:text-xl font-extrabold text-white">
+                        {panelReview.conclusion.headline}
+                      </h3>
+                    </div>
+
+                    <div className="px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-right shrink-0">
+                      <span className="text-[10px] font-mono uppercase text-slate-400 block">
+                        Readiness Score
+                      </span>
+                      <span className="text-2xl font-extrabold font-mono text-emerald-400">
+                        {panelReview.conclusion.overallScore}/100
+                      </span>
+                    </div>
                   </div>
-                )}
+
+                  <p className="text-sm text-slate-200 leading-relaxed">
+                    {panelReview.conclusion.summary}
+                  </p>
+
+                  {Array.isArray(panelReview.conclusion.topPriorities) &&
+                    panelReview.conclusion.topPriorities.length > 0 && (
+                      <div className="pt-2 border-t border-slate-800">
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2.5">
+                          Top 3 Priorities Next
+                        </span>
+                        <ul className="space-y-2">
+                          {panelReview.conclusion.topPriorities.map((prio, pIdx) => (
+                            <li key={pIdx} className="text-xs sm:text-sm text-slate-100 flex items-start gap-2.5">
+                              <span className="w-5 h-5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                {pIdx + 1}
+                              </span>
+                              <span>{prio}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                </div>
+              )}
+
+              {/* 3 Detailed Individual Advisor Reviews & Advice */}
+              <div className="flex flex-col gap-4">
+                <h3 className="font-outfit text-base font-bold text-slate-900">
+                  Individual Advisor Reviews &amp; Advice
+                </h3>
+
+                {Array.isArray(panelReview.individualReviews) &&
+                  panelReview.individualReviews.map((rev) => {
+                    const meta = ADVISOR_META[rev.id] || ADVISOR_META.ada;
+                    const RevIcon = meta.Icon;
+                    const speakId = `panel-${rev.id}`;
+                    const fullSpeech = `${rev.name}, ${rev.role}. ${rev.detailedReview} Advice: ${(rev.keyAdvice || []).join(". ")}`;
+
+                    return (
+                      <article
+                        key={rev.id}
+                        className={`editorial-card p-5 sm:p-6 border-l-4 ${meta.borderAccent} flex flex-col gap-4`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                          <div className="flex items-center gap-3">
+                            <span className={`w-9 h-9 rounded-lg border flex items-center justify-center ${meta.avatarBg}`}>
+                              <RevIcon className="w-4 h-4" />
+                            </span>
+                            <div>
+                              <h4 className="font-outfit text-base font-bold text-slate-900">
+                                {rev.name}
+                              </h4>
+                              <p className="text-xs text-slate-500">{rev.role}</p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            {synthSupported && (
+                              <button
+                                type="button"
+                                onClick={() => handleSpeakText(fullSpeech, rev.id, speakId)}
+                                className="btn-secondary text-xs min-h-[32px] px-2.5 py-1"
+                              >
+                                <IconVolume className="w-3.5 h-3.5" />
+                                <span>{speakingKey === speakId ? "Stop" : "Listen"}</span>
+                              </button>
+                            )}
+                            <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-slate-100 text-slate-900 border border-slate-200">
+                              {rev.score}/100 · {rev.verdict}
+                            </span>
+                          </div>
+                        </div>
+
+                        <p className="text-sm text-slate-700 leading-relaxed">
+                          {rev.detailedReview}
+                        </p>
+
+                        {Array.isArray(rev.keyAdvice) && rev.keyAdvice.length > 0 && (
+                          <div className="editorial-subpanel p-4">
+                            <span className="section-eyebrow text-emerald-800 block mb-2">
+                              {rev.name}&apos;s Advice for Your Business
+                            </span>
+                            <ul className="space-y-2">
+                              {rev.keyAdvice.map((step, sIdx) => (
+                                <li key={sIdx} className="text-xs sm:text-sm text-slate-700 flex items-start gap-2">
+                                  <IconCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                  <span>{step}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+              </div>
+            </div>
+          )}
+
+          {!loadingPanel && !panelReview && (
+            <div className="editorial-subpanel p-6 text-center text-xs sm:text-sm text-slate-600">
+              Click <strong className="text-slate-900">&ldquo;Start 3-Advisor Review&rdquo;</strong> above to watch Ada, Tunde, and Sarah discuss your business individually in the sidebar and give you their detailed written reviews.
+            </div>
+          )}
+        </section>
+
+        {/* 2. Interactive 1-on-1 Q&A Practice */}
+        <section className="flex flex-col gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div className="flex items-center gap-2.5">
+              <IconMessageCircle className="w-4.5 h-4.5 text-slate-600" />
+              <div>
+                <h2 className="font-outfit text-lg font-bold text-slate-900">
+                  1-on-1 Advisor Q&amp;A Practice
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Ask an individual advisor to question you and review your spoken or written response.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* 3 Advisor Selector Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            {judges.map((j) => {
+              const isSelected = selectedJudge === j.id;
+              const AdvisorIcon = j.Icon;
+
+              return (
+                <button
+                  type="button"
+                  key={j.id}
+                  onClick={() => {
+                    stopSpeaking();
+                    setSelectedJudge(j.id);
+                    setQuestion("");
+                    setAnswer("");
+                    setScoreResult(null);
+                  }}
+                  aria-pressed={isSelected}
+                  className={`text-left rounded-xl p-4 border transition-all cursor-pointer ${
+                    isSelected
+                      ? "bg-white border-slate-900 ring-1 ring-slate-900 shadow-xs"
+                      : "bg-white hover:bg-slate-50 border-slate-200"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 mb-2">
+                    <span
+                      className={`w-8 h-8 rounded-lg border flex items-center justify-center ${
+                        isSelected
+                          ? "bg-slate-900 text-white border-slate-900"
+                          : "bg-slate-100 text-slate-700 border-slate-200"
+                      }`}
+                    >
+                      <AdvisorIcon className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <h3 className="font-outfit font-bold text-slate-900 text-sm leading-tight">
+                        {j.name}
+                      </h3>
+                      <p className="text-[11px] text-slate-500">{j.role}</p>
+                    </div>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {j.description}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+
+          {errorMessage && (
+            <div role="alert" className="editorial-card border-l-4 border-l-rose-600 p-4 text-xs sm:text-sm text-rose-800 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <IconAlert className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setErrorMessage("")}
+                className="text-xs font-semibold underline cursor-pointer shrink-0"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          {/* Active Advisor Practice Card */}
+          <div className="editorial-card p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-100">
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
+                  <CurrentAdvisorIcon className="w-4 h-4" />
+                </span>
+                <div>
+                  <h3 className="font-outfit text-base font-bold text-slate-900">
+                    Practice with {currentJudgeConfig.name}
+                  </h3>
+                  <p className="text-xs text-slate-500">{currentJudgeConfig.role}</p>
+                </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 pt-1">
+              {!question && (
                 <button
                   type="button"
                   onClick={handleGetQuestion}
-                  disabled={loadingQuestion || loadingScore}
-                  className="text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer"
+                  disabled={loadingQuestion}
+                  className="btn-primary text-xs"
                 >
-                  Request another question
-                </button>
-
-                <button
-                  type="submit"
-                  disabled={!answer.trim() || loadingScore}
-                  className={`px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-2 cursor-pointer ${
-                    !answer.trim() || loadingScore
-                      ? "bg-slate-200 text-slate-400 cursor-not-allowed"
-                      : "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm hover:from-emerald-500 hover:to-teal-500 active:scale-95"
-                  }`}
-                >
-                  {loadingScore ? (
+                  {loadingQuestion ? (
                     <>
-                      <svg className="animate-spin h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                      </svg>
-                      <span>Scoring Answer...</span>
+                      <IconSpinner className="w-3.5 h-3.5 animate-spin" />
+                      <span>{currentJudgeConfig.name} is thinking...</span>
                     </>
                   ) : (
                     <>
-                      <span>Submit Answer to {currentJudgeConfig.name}</span>
-                      <span>⚖️</span>
+                      <span>Ask {currentJudgeConfig.name} a Question</span>
+                      <IconArrowRight className="w-3.5 h-3.5" />
                     </>
                   )}
                 </button>
-              </div>
-            </form>
+              )}
+            </div>
 
-            {/* Score & Verdict Results */}
-            {scoreResult && (
-              <div className="mt-4 pt-6 border-t border-slate-200 flex flex-col gap-5 animate-fadeIn">
-                {/* Score Header */}
-                <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs">
-                  <div className="flex items-center gap-3">
-                    <span className="text-3xl font-black font-mono text-slate-900">
-                      {scoreResult.score}/100
-                    </span>
-                    <span
-                      className={`text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${
-                        scoreResult.score >= 80
-                          ? "bg-emerald-50 text-emerald-800 border-emerald-300"
-                          : scoreResult.score >= 50
-                          ? "bg-amber-50 text-amber-800 border-amber-300"
-                          : "bg-rose-50 text-rose-800 border-rose-300"
-                      }`}
-                    >
-                      {scoreResult.score >= 80
-                        ? "INVESTABLE ANSWER"
-                        : scoreResult.score >= 50
-                        ? "PASSABLE / GAPS REMAIN"
-                        : "FATAL DEFENSE"}
-                    </span>
-                  </div>
-
-                  <span className="text-xs text-slate-500">
-                    Graded by <strong>{currentJudgeConfig.name}</strong>
-                  </span>
-                </div>
-
-                {/* Judge Feedback Critique with Read Aloud */}
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col gap-2 shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">
-                      {currentJudgeConfig.name}&apos;s Brutal Critique:
-                    </span>
-
+            {question ? (
+              <div className="flex flex-col gap-5">
+                <div className="editorial-subpanel p-4 flex flex-col gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="section-eyebrow">Question from {currentJudgeConfig.name}</span>
                     {synthSupported && (
                       <button
                         type="button"
-                        onClick={() => handleSpeakText(scoreResult.feedback, currentJudgeConfig.id)}
-                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                          isSpeaking
-                            ? "bg-indigo-600 text-white shadow-sm animate-pulse"
-                            : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-xs"
-                        }`}
-                        title="Listen to Critique"
+                        onClick={() =>
+                          handleSpeakText(question, currentJudgeConfig.id, "qa-question")
+                        }
+                        className="btn-secondary text-xs min-h-[32px] px-2.5 py-1"
                       >
-                        <span>{isSpeaking ? "🔊 Playing..." : "🔈 Read Critique"}</span>
+                        <IconVolume className="w-3.5 h-3.5" />
+                        <span>{speakingKey === "qa-question" ? "Stop" : "Listen"}</span>
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-sm sm:text-base text-slate-900 font-semibold leading-relaxed">
+                    &ldquo;{question}&rdquo;
+                  </p>
+                </div>
+
+                <form onSubmit={handleSubmitAnswer} className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="founder-answer" className="section-eyebrow text-slate-700">
+                      Your Answer
+                    </label>
+                    {speechSupported && (
+                      <button
+                        type="button"
+                        onClick={handleToggleListening}
+                        className={`btn-secondary text-xs min-h-[32px] px-2.5 py-1 ${
+                          isListening ? "bg-rose-50 text-rose-700 border-rose-300" : ""
+                        }`}
+                      >
+                        <IconMic className="w-3.5 h-3.5" />
+                        <span>{isListening ? "Stop Recording" : "Speak Answer"}</span>
                       </button>
                     )}
                   </div>
 
-                  <p className="text-sm text-slate-800 leading-relaxed font-sans">
-                    {scoreResult.feedback}
-                  </p>
-                </div>
+                  <textarea
+                    id="founder-answer"
+                    rows={3}
+                    value={answer}
+                    onChange={(e) => setAnswer(e.target.value)}
+                    placeholder={
+                      isListening
+                        ? "Listening to your voice... speak your answer now!"
+                        : "Give a clear, practical answer in plain words..."
+                    }
+                    className={`w-full bg-slate-50 focus:bg-white border rounded-xl p-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none resize-none leading-relaxed transition ${
+                      isListening
+                        ? "border-rose-400 ring-2 ring-rose-100"
+                        : "border-slate-200 focus:border-slate-500"
+                    }`}
+                  />
 
-                {/* Model Winning Answer */}
-                {scoreResult.betterAnswer && (
-                  <div className="bg-emerald-50/70 border border-emerald-300 rounded-xl p-4 sm:p-5 shadow-xs">
-                    <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-widest block mb-1">
-                      💡 How a Top Founder Answers:
-                    </span>
-                    <p className="text-sm text-emerald-950 leading-relaxed italic">
-                      &ldquo;{scoreResult.betterAnswer}&rdquo;
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={handleGetQuestion}
+                      disabled={loadingQuestion || loadingScore}
+                      className="text-xs font-medium text-slate-600 hover:text-slate-900 underline cursor-pointer"
+                    >
+                      Ask a different question
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={!answer.trim() || loadingScore}
+                      className="btn-accent text-xs"
+                    >
+                      {loadingScore ? (
+                        <>
+                          <IconSpinner className="w-3.5 h-3.5 animate-spin" />
+                          <span>Reviewing Answer...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Submit Answer</span>
+                          <IconArrowRight className="w-3.5 h-3.5" />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+
+                {scoreResult && (
+                  <div className="pt-4 border-t border-slate-200 flex flex-col gap-3 animate-fadeIn">
+                    <div className="editorial-subpanel p-4 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <span className="text-2xl font-extrabold font-mono text-slate-900">
+                          {scoreResult.score}/100
+                        </span>
+                        <span
+                          className={`text-xs font-mono font-bold uppercase px-2.5 py-1 rounded border ${
+                            scoreResult.score >= 80
+                              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                              : scoreResult.score >= 50
+                                ? "bg-amber-50 text-amber-800 border-amber-200"
+                                : "bg-rose-50 text-rose-800 border-rose-200"
+                          }`}
+                        >
+                          {scoreResult.score >= 80
+                            ? "Strong Answer"
+                            : scoreResult.score >= 50
+                              ? "Good Start · Add Detail"
+                              : "Needs More Clarity"}
+                        </span>
+                      </div>
+
+                      {synthSupported && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleSpeakText(
+                              scoreResult.feedback,
+                              currentJudgeConfig.id,
+                              "qa-feedback"
+                            )
+                          }
+                          className="btn-secondary text-xs min-h-[32px] px-2.5 py-1"
+                        >
+                          <IconVolume className="w-3.5 h-3.5" />
+                          <span>{speakingKey === "qa-feedback" ? "Stop" : "Read Aloud"}</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <p className="text-sm text-slate-700 leading-relaxed editorial-subpanel p-4">
+                      {scoreResult.feedback}
                     </p>
+
+                    {scoreResult.betterAnswer && (
+                      <div className="bg-white border border-slate-200 border-l-4 border-l-emerald-600 rounded-xl p-4">
+                        <span className="section-eyebrow text-emerald-800 flex items-center gap-1.5 mb-1">
+                          <IconLightbulb className="w-3.5 h-3.5" />
+                          <span>Example Strong Answer</span>
+                        </span>
+                        <p className="text-sm text-slate-800 leading-relaxed italic">
+                          &ldquo;{scoreResult.betterAnswer}&rdquo;
+                        </p>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
+            ) : (
+              <div className="py-6 text-center text-slate-500 text-xs sm:text-sm">
+                Click <strong className="text-slate-800">&ldquo;Ask {currentJudgeConfig.name} a Question&rdquo;</strong> for 1-on-1 practice.
+              </div>
             )}
           </div>
-        ) : (
-          <div className="py-8 text-center text-slate-500 text-sm">
-            Click <strong>&ldquo;Ask {currentJudgeConfig.name} a Question&rdquo;</strong> to start your cross-examination.
-          </div>
-        )}
+        </section>
       </div>
-    </section>
+
+      {/* RIGHT SIDEBAR: Individual Advisor Discussion Thread */}
+      <aside
+        aria-label="Advisor discussion sidebar"
+        className="lg:col-span-4 lg:sticky lg:top-24 editorial-card flex flex-col overflow-hidden"
+      >
+        <div className="p-4 sm:p-5 border-b border-slate-200 bg-white flex items-center justify-between gap-2">
+          <div>
+            <span className="section-eyebrow block">Boardroom Thread</span>
+            <h2 className="font-outfit text-base font-bold text-slate-900">
+              Advisor Discussion
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {isStreamingDiscussion ? (
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                <span>Live</span>
+              </span>
+            ) : discussionFinished ? (
+              <button
+                type="button"
+                onClick={handleReplayDiscussion}
+                className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-md transition cursor-pointer"
+                title="Replay advisor discussion"
+              >
+                <IconRotateCcw className="w-3 h-3" />
+                <span>Replay</span>
+              </button>
+            ) : (
+              <span className="text-[11px] font-mono text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
+                Standby
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Discussion Messages Feed */}
+        <div className="p-4 sm:p-5 bg-slate-50/70 max-h-[540px] overflow-y-auto flex flex-col gap-3.5">
+          {loadingPanel && (
+            <div className="py-10 flex flex-col items-center justify-center text-center gap-2.5 text-slate-500">
+              <IconSpinner className="w-5 h-5 animate-spin text-slate-700" />
+              <p className="text-xs font-medium">
+                Ada, Tunde, and Sarah are starting their discussion...
+              </p>
+            </div>
+          )}
+
+          {!loadingPanel && visibleMessages.length === 0 && (
+            <div className="py-8 text-center flex flex-col items-center gap-3">
+              <div className="flex items-center -space-x-2">
+                {judges.map((j) => (
+                  <span
+                    key={j.id}
+                    className={`w-8 h-8 rounded-full border-2 border-white flex items-center justify-center text-xs font-mono font-bold ${j.avatarBg}`}
+                  >
+                    {j.initial}
+                  </span>
+                ))}
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed max-w-xs">
+                When you start the 3-Advisor Review, you will see Ada, Tunde, and Sarah talk through your business here message by message before reaching a conclusion.
+              </p>
+            </div>
+          )}
+
+          {!loadingPanel &&
+            visibleMessages.map((msg, idx) => {
+              const speakerKey = (msg.speakerId || "").toLowerCase();
+              const meta = ADVISOR_META[speakerKey] || ADVISOR_META.ada;
+
+              return (
+                <div
+                  key={idx}
+                  className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col gap-2 shadow-2xs animate-fadeIn"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`w-6 h-6 rounded-md border flex items-center justify-center text-[11px] font-mono font-bold ${meta.avatarBg}`}
+                      >
+                        {meta.initial}
+                      </span>
+                      <span className="font-outfit text-xs font-bold text-slate-900">
+                        {msg.speakerName || meta.name}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-mono text-slate-400">
+                      {msg.speakerRole || meta.role}
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    {msg.message}
+                  </p>
+                </div>
+              );
+            })}
+
+          {!loadingPanel && isStreamingDiscussion && visibleMessageCount < totalMessages && (
+            <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500 px-1 py-1">
+              <IconSpinner className="w-3.5 h-3.5 animate-spin text-slate-500" />
+              <span>Next advisor is replying...</span>
+            </div>
+          )}
+
+          {!loadingPanel && discussionFinished && (
+            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-medium text-emerald-900 flex items-center gap-2">
+              <IconCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+              <span>Discussion finished. Final conclusion &amp; reviews are ready.</span>
+            </div>
+          )}
+
+          <div ref={discussionEndRef} />
+        </div>
+      </aside>
+    </div>
   );
 }

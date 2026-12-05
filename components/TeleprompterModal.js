@@ -1,6 +1,15 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import {
+  IconClock,
+  IconClose,
+  IconPlay,
+  IconPause,
+  IconRotateCcw,
+  IconMic,
+  IconVolume,
+} from "./Icons";
 
 /**
  * TeleprompterModal: Live 60-second pitch practice suite.
@@ -164,12 +173,12 @@ export default function TeleprompterModal({
       {/* Top Header Bar */}
       <div className="flex items-center justify-between border-b border-slate-800 pb-4 max-w-5xl w-full mx-auto">
         <div className="flex items-center gap-3">
-          <span className="w-10 h-10 rounded-xl bg-pitcha-indigo/20 border border-pitcha-indigo/40 flex items-center justify-center text-xl">
-            ⏱️
+          <span className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-emerald-400">
+            <IconClock className="w-5 h-5" />
           </span>
           <div>
-            <h2 className="text-base sm:text-lg font-black text-white line-clamp-1">
-              60-Second Teleprompter Studio
+            <h2 className="text-base sm:text-lg font-extrabold text-white line-clamp-1">
+              60-Second Pitch Practice
             </h2>
             <p className="text-xs text-slate-400">
               {idea} • {wordCount} words (~{targetWpm} WPM tempo)
@@ -228,11 +237,13 @@ export default function TeleprompterModal({
 
           {/* Exit Modal Button */}
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white font-bold"
+            aria-label="Exit Teleprompter"
+            className="w-9 h-9 rounded-lg bg-slate-900 border border-slate-700 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer"
             title="Exit Teleprompter (Esc)"
           >
-            ✕
+            <IconClose className="w-4 h-4" />
           </button>
         </div>
       </div>
@@ -240,9 +251,9 @@ export default function TeleprompterModal({
       {/* Main Teleprompter Text Viewport */}
       <div className="flex-1 max-w-4xl w-full mx-auto relative my-4 overflow-hidden flex flex-col justify-center">
         {/* Eye Level Guide Beam */}
-        <div className="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-20 bg-gradient-to-r from-pitcha-emerald/10 via-pitcha-indigo/15 to-pitcha-emerald/10 border-y border-pitcha-indigo/30 pointer-events-none z-10 rounded-xl">
-          <span className="absolute left-2 top-1 text-[10px] uppercase font-bold text-pitcha-indigo tracking-widest font-mono">
-            ▶ Eye Level Guide
+        <div className="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-20 bg-emerald-500/10 border-y border-emerald-500/30 pointer-events-none z-10 rounded-xl">
+          <span className="absolute left-3 top-1.5 text-[10px] uppercase font-bold text-emerald-400 tracking-widest font-mono">
+            Eye Level Guide
           </span>
         </div>
 
@@ -299,7 +310,7 @@ export default function TeleprompterModal({
 
           <div>
             <span className="text-xs font-bold text-white block">
-              {timeLeft === 0 ? "Time Expired! Stop Pitching." : "60s Hackathon Pitch Window"}
+              {timeLeft === 0 ? "Time Up! Wrap Up Your Summary." : "60s Practice Timer"}
             </span>
             <span className="text-[11px] text-slate-400">
               Press [Space] to pause or resume
@@ -310,44 +321,47 @@ export default function TeleprompterModal({
         {/* Play / Pause / Reset Action Controls */}
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => setIsPlaying(!isPlaying)}
             disabled={timeLeft === 0}
-            className={`px-6 py-2.5 rounded-xl font-bold text-sm shadow-xl transition-all flex items-center gap-2 active:scale-95 ${
+            className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 cursor-pointer ${
               isPlaying
-                ? "bg-pitcha-gold text-black shadow-glow-gold hover:brightness-110"
-                : "bg-gradient-to-r from-pitcha-emerald to-emerald-600 text-white shadow-glow-emerald hover:brightness-110"
+                ? "bg-amber-400 text-slate-950 hover:bg-amber-300"
+                : "bg-emerald-600 text-white hover:bg-emerald-500"
             }`}
           >
-            <span>{isPlaying ? "⏸️ Pause Prompter" : "▶️ Start Prompter"}</span>
+            {isPlaying ? <IconPause className="w-4 h-4" /> : <IconPlay className="w-4 h-4" />}
+            <span>{isPlaying ? "Pause" : "Start Reading"}</span>
           </button>
 
           <button
+            type="button"
             onClick={handleReset}
-            className="px-4 py-2.5 rounded-xl font-bold text-xs bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 hover:text-white transition"
+            className="px-4 py-2.5 rounded-xl font-bold text-xs bg-slate-900 border border-slate-700 hover:bg-slate-800 text-slate-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer"
           >
-            ↺ Reset
+            <IconRotateCcw className="w-3.5 h-3.5" />
+            <span>Reset</span>
           </button>
         </div>
 
         {/* Voice Practice Audio Recorder */}
         <div className="flex items-center gap-2.5">
           <button
+            type="button"
             onClick={handleToggleRecording}
-            className={`px-4 py-2.5 rounded-xl font-bold text-xs border transition-all flex items-center gap-2 active:scale-95 ${
+            className={`px-4 py-2.5 rounded-xl font-bold text-xs border transition-all flex items-center gap-2 cursor-pointer ${
               isRecording
-                ? "bg-red-500/20 text-red-400 border-red-500/50 animate-pulse shadow-lg"
-                : "bg-pitcha-elevated hover:bg-slate-800 text-slate-300 hover:text-white border-pitcha-border"
+                ? "bg-rose-500/20 text-rose-300 border-rose-500/50"
+                : "bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700"
             }`}
           >
-            <span className={isRecording ? "w-2 h-2 rounded-full bg-red-400 animate-ping mr-1" : ""}>
-              {isRecording ? "⏹️ Stop Recording" : "🎙️ Record Practice"}
-            </span>
+            <IconMic className="w-3.5 h-3.5" />
+            <span>{isRecording ? "Stop Recording" : "Record Practice"}</span>
           </button>
 
-          {/* Audio Player for Rehearsal Review */}
           {audioUrl && (
-            <div className="flex items-center gap-2 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl animate-fadeIn">
-              <span className="text-xs font-bold text-pitcha-emerald">🎧 Playback:</span>
+            <div className="flex items-center gap-2 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-xl animate-fadeIn">
+              <IconVolume className="w-3.5 h-3.5 text-emerald-400" />
               <audio src={audioUrl} controls className="h-7 w-44" />
             </div>
           )}

@@ -5,7 +5,6 @@ export const maxDuration = 60;
 
 export async function POST(request) {
   try {
-    // 1. Parse request body safely
     let body;
     try {
       body = await request.json();
@@ -19,7 +18,6 @@ export async function POST(request) {
     const { idea, market: marketId } = body || {};
     const market = getMarket(marketId);
 
-    // 2. Validate idea: reject if missing or under 10 characters
     if (!idea || typeof idea !== "string" || idea.trim().length < 10) {
       return Response.json(
         { error: "Idea must be at least 10 characters long." },
@@ -27,7 +25,6 @@ export async function POST(request) {
       );
     }
 
-    // 3. Check for API key before calling Gemini
     if (!process.env.GEMINI_API_KEY) {
       return Response.json(
         { error: "GEMINI_API_KEY is not configured in .env.local" },
@@ -35,43 +32,49 @@ export async function POST(request) {
       );
     }
 
-    // System instruction tailored to the target market
     const systemInstruction = `
-You are a brutally honest startup analyst and venture partner evaluating tech pitches in ${market.name} (${market.currency}).
-Context & Realities: ${market.context}.
+You are a helpful, practical business growth advisor helping owners define, structure, and expand business ideas in ${market.name} (${market.currency}).
+Local Context: ${market.context}.
 Lens: ${market.judgeLens}
-Be direct, insightful, and constructively critical.
+Write in clear, simple, everyday English. Be thorough, realistic, and constructive.
 `;
 
-    // 4. Construct prompt requiring the exact output JSON structure
     const prompt = `
-Analyze the following startup/hackathon idea with brutal honesty for the ${market.name} market (${market.currency}).
+Break down, define, and expand the following business idea for the ${market.name} market (${market.currency}) in clear, practical detail:
 
-Startup Idea:
+Business Idea:
 "${idea.trim()}"
 
 Return ONLY a JSON object with this exact shape:
 {
-  "problemScore": 7, // integer or number between 0 and 10 scoring how painful and urgent the problem is
-  "marketSize": "Realistic market size estimate in ${market.currency} and USD with local ${market.name} context",
-  "competitors": [
-    { "name": "Competitor 1", "gap": "What they miss or where they fail in ${market.name}" },
-    { "name": "Competitor 2", "gap": "What they miss or where they fail in ${market.name}" }
+  "problemScore": 7, // number from 0 to 10 scoring how real and urgent this customer need is
+  "businessDefinition": "A clear 3-4 sentence explanation defining what the business actually does, who the primary customers are, what core value they receive, and how revenue flows.",
+  "scalability": "A detailed 3-4 sentence growth roadmap explaining how this business can scale over time (expanding to new neighborhoods/cities, reaching more customers, partnerships, or adding higher-value services).",
+  "hindrances": "A detailed 3-4 sentence breakdown of what may hinder or slow down the business in ${market.name} (infrastructure, customer trust, cashflow, competition, or regulations).",
+  "problemsAndSolutions": [
+    { "problem": "Specific operational or customer adoption challenge", "solution": "Practical step-by-step way to solve it in ${market.name}" },
+    { "problem": "Specific pricing, trust, or cashflow challenge", "solution": "Practical step-by-step way to solve it in ${market.name}" },
+    { "problem": "Specific supply, delivery, or scaling challenge", "solution": "Practical step-by-step way to solve it in ${market.name}" }
   ],
-  "weakness": "The single most fatal flaw, execution risk, or blind spot in this idea within ${market.name}",
-  "suggestion": "One concrete pivot or tweak to make this idea 10x stronger in ${market.name}",
-  "pitchScript": "A punchy, conversational 60-second spoken pitch script with an authentic ${market.name} hook",
+  "marketSize": "Realistic local market opportunity in ${market.currency} and USD for ${market.name}, written simply",
+  "competitors": [
+    { "name": "Competitor 1", "gap": "What they miss or how your business can serve customers better in ${market.name}" },
+    { "name": "Competitor 2", "gap": "What they miss or how your business can serve customers better in ${market.name}" }
+  ],
+  "weakness": "The single biggest risk to watch out for in ${market.name}, written in plain language",
+  "suggestion": "One clear, practical way to expand and strengthen this business idea in ${market.name}",
+  "pitchScript": "A clear, natural 60-second spoken summary of the business with a relatable ${market.name} opening",
   "slideOutline": [
     { "title": "Problem", "bullets": ["Bullet 1", "Bullet 2"] },
     { "title": "Solution", "bullets": ["Bullet 1", "Bullet 2"] },
     { "title": "Market", "bullets": ["Bullet 1", "Bullet 2"] },
     { "title": "Product", "bullets": ["Bullet 1", "Bullet 2"] },
-    { "title": "Demo", "bullets": ["Bullet 1", "Bullet 2"] },
-    { "title": "Business Model", "bullets": ["Bullet 1", "Bullet 2"] },
+    { "title": "How It Works", "bullets": ["Bullet 1", "Bullet 2"] },
+    { "title": "Revenue Model", "bullets": ["Bullet 1", "Bullet 2"] },
     { "title": "Competition", "bullets": ["Bullet 1", "Bullet 2"] },
     { "title": "Team", "bullets": ["Bullet 1", "Bullet 2"] },
-    { "title": "Roadmap", "bullets": ["Bullet 1", "Bullet 2"] },
-    { "title": "Ask", "bullets": ["Bullet 1", "Bullet 2"] }
+    { "title": "Growth Plan", "bullets": ["Bullet 1", "Bullet 2"] },
+    { "title": "Next Steps", "bullets": ["Bullet 1", "Bullet 2"] }
   ],
   "financialModel": {
     "recommendedModel": "Subscription | One-Time | Usage-Based",
@@ -84,11 +87,11 @@ Return ONLY a JSON object with this exact shape:
         "features": ["Feature 1", "Feature 2"]
       },
       {
-        "name": "Pro",
+        "name": "Growth",
         "priceUsd": 25,
         "priceNgn": 37500,
         "billingCycle": "month",
-        "features": ["Everything in Starter", "Advanced Analytics", "Priority Support"]
+        "features": ["Everything in Starter", "More Capacity", "Priority Support"]
       }
     ],
     "unitEconomics": {
@@ -102,16 +105,33 @@ Return ONLY a JSON object with this exact shape:
 }
 
 CRITICAL RULES:
-- "slideOutline" MUST contain EXACTLY 10 slides in the order shown: Problem, Solution, Market, Product, Demo, Business Model, Competition, Team, Roadmap, Ask.
-- Each slide must have 2 to 3 concise bullet points.
+- "problemsAndSolutions" MUST include 3 to 4 realistic problem-and-solution pairs tailored to ${market.name}.
+- "slideOutline" MUST contain EXACTLY 10 slides with 2 to 3 concise, plain-English bullet points each.
 - "problemScore" must be a number from 0 to 10.
-- "financialModel" must provide realistic unit economics and pricing tiers calibrated for ${market.name} (${market.currency}).
+- "financialModel" must provide realistic costs, margins, and pricing calibrated for ${market.name} (${market.currency}).
 `;
 
-    // 5. Call Gemini using shared helper
     const analysis = await generateJSON(prompt, systemInstruction);
 
-    // Ensure financialModel structure has safe fallbacks
+    // Safe fallbacks for newly added breakdown fields
+    if (!analysis.businessDefinition) {
+      analysis.businessDefinition = analysis.marketSize || "Clear customer-focused solution solving an everyday market problem.";
+    }
+    if (!analysis.scalability) {
+      analysis.scalability = analysis.suggestion || "Start in one local hub, refine repeat usage, and expand through local partnerships.";
+    }
+    if (!analysis.hindrances) {
+      analysis.hindrances = analysis.weakness || "Customer trust, distribution costs, and payment friction may slow early rollout.";
+    }
+    if (!Array.isArray(analysis.problemsAndSolutions) || analysis.problemsAndSolutions.length === 0) {
+      analysis.problemsAndSolutions = [
+        {
+          problem: analysis.weakness || "Early customer trust and onboarding friction",
+          solution: analysis.suggestion || "Start with assisted onboarding in one dense market cluster before scaling.",
+        },
+      ];
+    }
+
     if (!analysis.financialModel || typeof analysis.financialModel !== "object") {
       analysis.financialModel = {
         recommendedModel: "Subscription",
@@ -121,10 +141,10 @@ CRITICAL RULES:
             priceUsd: 5,
             priceNgn: 7500,
             billingCycle: "month",
-            features: ["Core Access", "Basic Analytics", "Community Support"],
+            features: ["Core Access", "Basic Reports", "Email Support"],
           },
           {
-            name: "Pro Growth",
+            name: "Growth",
             priceUsd: 25,
             priceNgn: 37500,
             billingCycle: "month",
@@ -147,14 +167,14 @@ CRITICAL RULES:
             priceUsd: 5,
             priceNgn: 7500,
             billingCycle: "month",
-            features: ["Core Features", "Community Support"],
+            features: ["Core Features", "Standard Support"],
           },
           {
-            name: "Pro",
+            name: "Growth",
             priceUsd: 25,
             priceNgn: 37500,
             billingCycle: "month",
-            features: ["Advanced Features", "Priority SLA"],
+            features: ["Advanced Features", "Priority Support"],
           },
         ];
       }
@@ -168,10 +188,8 @@ CRITICAL RULES:
       }
     }
 
-    // 6. Return parsed analysis
     return Response.json(analysis, { status: 200 });
   } catch (error) {
-    // Return error message and 500 status
     return Response.json(
       { error: error.message || "Failed to analyze idea" },
       { status: 500 }

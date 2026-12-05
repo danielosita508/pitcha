@@ -65,29 +65,29 @@ export async function POST(request) {
 
     // 7. Construct prompt for Gemini
     const prompt = `
-Startup Idea:
+Business Idea:
 "${idea.trim()}"
 
-Target Ecosystem:
+Target Market:
 ${market.name} (${market.currency})
-Market Realities: ${market.context}
+Local Context: ${market.context}
 
 Your Question as ${judgeConfig.name} (${judgeConfig.role}):
 "${question.trim()}"
 
-Founder's Answer:
+Business Owner's Answer:
 "${answer.trim()}"
 
-Evaluate the founder's answer strictly from your perspective as ${judgeConfig.name} (${judgeConfig.role}) in the ${market.name} market context.
-- Score the answer between 0 and 100 based on realism, technical/business/design depth, and how well it solves your concern.
-- Provide 1 to 3 sentences of honest, constructive feedback in your authentic voice.
-- Provide a "betterAnswer": 1 to 2 sentences demonstrating what a world-class, punchy founder answer to your question looks like for the ${market.name} ecosystem.
+Review the answer thoroughly and constructively from your perspective as ${judgeConfig.name} (${judgeConfig.role}) in ${market.name}.
+- Score the answer from 0 to 100 based on how practical, realistic, and clear it is.
+- Give 3 to 5 detailed sentences of plain-language, actionable feedback explaining what is strong, what is missing, and concrete advice to improve.
+- Give a "betterAnswer": 2 to 3 sentences showing a clear, confident way to answer this question for customers, partners, or investors in ${market.name}.
 
 Return ONLY a JSON object with this exact shape:
 {
   "score": 75,
-  "feedback": "Your concise critique and feedback here",
-  "betterAnswer": "Example of a winning answer that addresses your exact objection"
+  "feedback": "Your concise feedback here",
+  "betterAnswer": "Example of a clear, strong answer"
 }
 `;
 

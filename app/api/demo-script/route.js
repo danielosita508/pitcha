@@ -35,69 +35,69 @@ export async function POST(request) {
       );
     }
 
-    // Persona: Hackathon Pitch Coach & Demo Specialist
+    // Persona: Practical Business Communication Coach
     const coachSystemInstruction = `
-You are a legendary startup pitch coach and demo day director specialized in ${market.name} (${market.currency}).
-You coach founders to win competitive hackathons and demo days (e.g., Polar, YC, Techstars, regional demo competitions).
-Market Realities: ${market.context}.
-You specialize in high-energy, second-by-second stage choreography that hooks judges immediately and avoids boring slide reading.
+You are a practical business communication coach specialized in ${market.name} (${market.currency}).
+You help business owners explain and expand their ideas clearly when meeting partners, customers, banks, or investors.
+Local Context: ${market.context}.
+Keep every sentence in simple, everyday English — clear, confident, and free of confusing jargon.
 `;
 
-    // 4. Construct prompt for second-by-second stage demo script
+    // 4. Construct prompt for 3-minute walkthrough script
     const prompt = `
-Create a second-by-second, stage-winning live hackathon demo script for this startup idea in the ${market.name} ecosystem (${market.currency}):
+Create a clear, step-by-step 3-minute business walkthrough script for this business idea in ${market.name} (${market.currency}):
 
-Startup Idea:
+Business Idea:
 "${idea.trim()}"
 
-Target: A high-impact 3-minute (180 seconds) live presentation in front of venture capitalists and technical judges. Localize stories, customer examples, and currency to ${market.name}.
+Target: A practical 3-minute (180 seconds) walkthrough for potential partners, customers, or investors. Use realistic local stories, customer examples, and currency for ${market.name}.
 
 Return ONLY a JSON object with this exact shape:
 {
   "totalDuration": "180 seconds (3:00 mins)",
-  "openingHook": "Punchy 1-sentence opening that grabs attention before slides start",
+  "openingHook": "A clear 1-sentence opening line that captures attention immediately",
   "steps": [
     {
       "time": "00:00 - 00:25",
-      "cue": "[STAGE ENTRANCE & HOOK]",
-      "action": "Walk to center stage, make eye contact with judges, hold hands empty.",
-      "speech": "Judges, earlier today in Balogun Market, Mama Ngozi sold ₦200,000 worth of fabrics...",
-      "directorNote": "Do not touch the clicker yet. Speak with unhurried conviction."
+      "cue": "OPENING & HOOK",
+      "action": "Introduce yourself and share a relatable customer story.",
+      "speech": "Earlier today, a shop owner in Balogun Market sold ₦200,000 worth of goods...",
+      "directorNote": "Speak calmly and clearly so the customer story lands."
     },
     {
       "time": "00:25 - 00:55",
-      "cue": "[THE BRUTAL PROBLEM]",
-      "action": "Point to slide showing real merchant notebook vs formal bank denial letter.",
-      "speech": "She tried getting an inventory loan. The bank demanded collateral she doesn't have...",
-      "directorNote": "Emphasize the contrast between her real daily cashflow and bank blindness."
+      "cue": "THE CUSTOMER PROBLEM",
+      "action": "Show a simple comparison of the old manual way vs the problem it causes.",
+      "speech": "When she tried to restock on credit, lenders turned her away because she had no clean sales records...",
+      "directorNote": "Highlight the everyday frustration your customer faces."
     },
     {
       "time": "00:55 - 01:40",
-      "cue": "[LIVE PRODUCT DEMO]",
-      "action": "Switch to live screen share or hold up phone running the web app.",
-      "speech": "Watch this. Mama Ngozi sends a 5-second voice note in Pidgin. Our engine parses it instantly...",
-      "directorNote": "Show, don't tell. Let the UI update on screen while you speak."
+      "cue": "HOW YOUR SOLUTION WORKS",
+      "action": "Walk through a quick live example or visual of your product.",
+      "speech": "Watch how simple this is. She sends a 5-second voice note, and our tool records the sale automatically...",
+      "directorNote": "Show how effortless it is for a busy customer."
     },
     {
       "time": "01:40 - 02:20",
-      "cue": "[BUSINESS MODEL & TRACTION]",
-      "action": "Advance to unit economics slide showing Naira revenue model and pilot numbers.",
-      "speech": "We charge a 1.5% origination fee on disbursed credit. With 500 pilot merchants...",
-      "directorNote": "Keep numbers crystal clear. No hypothetical trillions, just realistic monthly revenue."
+      "cue": "HOW YOU MAKE MONEY",
+      "action": "Show your pricing, profit margin, and early customer numbers.",
+      "speech": "We charge a small, transparent fee on each transaction. With 500 active shops...",
+      "directorNote": "Keep the numbers simple and easy to follow."
     },
     {
       "time": "02:20 - 02:45",
-      "cue": "[DEFENSIVE MOAT & WHY US]",
-      "action": "Highlight team experience and market union relationships.",
-      "speech": "Why can't OPay or standard banks copy this? Because we own the trust layer...",
-      "directorNote": "Project technical and operational defensibility."
+      "cue": "GROWTH & EXPANSION PLAN",
+      "action": "Explain how you will reach more customers and why they stay with you.",
+      "speech": "Unlike generic software, our product works reliably on low data and builds local trust...",
+      "directorNote": "Show your clear path to growing across new neighborhoods or cities."
     },
     {
       "time": "02:45 - 03:00",
-      "cue": "[THE CLOSING ASK]",
-      "action": "Direct eye contact with lead judges, display final slide with clear CTA.",
-      "speech": "We are seeking strategic introductions to microfinance partners. Join us in unlocking Africa's 40 million merchants. Thank you!",
-      "directorNote": "Hold the final pose until applause begins. Do not rush off stage."
+      "cue": "NEXT STEP",
+      "action": "Share your contact details and clear next step for the listener.",
+      "speech": "We are looking for distribution partners to help reach the next 10,000 shop owners. Thank you!",
+      "directorNote": "End warmly and invite questions."
     }
   ]
 }
@@ -105,16 +105,16 @@ Return ONLY a JSON object with this exact shape:
 CRITICAL RULES:
 - Include 5 to 6 distinct timestamped steps covering the full 180 seconds.
 - Every step MUST have "time", "cue", "action", "speech", and "directorNote".
-- Ground the speech in authentic African / Nigerian tech realities (Naira, local markets, real hustle).
+- Use plain, everyday English grounded in ${market.name} business realities.
 `;
 
     // 5. Call Gemini
-    const result = await generateJSON(prompt, COACH_SYSTEM_INSTRUCTION);
+    const result = await generateJSON(prompt, coachSystemInstruction);
 
     return Response.json(result, { status: 200 });
   } catch (error) {
     return Response.json(
-      { error: error.message || "Failed to generate demo script" },
+      { error: error.message || "Failed to generate walkthrough script" },
       { status: 500 }
     );
   }

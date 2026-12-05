@@ -1,36 +1,20 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Pitcha
 
-## Getting Started
+**Pitcha** is a multi-page AI business growth workspace that helps entrepreneurs validate, structure, price, stress-test, and present business ideas across regional markets (Nigeria, Kenya, India, and Global).
 
-First, run the development server:
+See **[PRODUCT_AND_TECH_GUIDE.md](./PRODUCT_AND_TECH_GUIDE.md)** for the full product description, architecture breakdown, technology stack, and Q&A defense guide.
+
+## Pages
+- `/` — Home workspace, voice/text idea input, and rotating local business examples
+- `/xray` — Idea breakdown (definition, scalability, hindrances, problems & solutions, market size, competitors, 10-slide plan, PDF export)
+- `/financials` — Money & profit estimator (customer cost, value, margin, break-even, pricing tiers)
+- `/judges` — 3-Advisor Business Board (live individual discussion sidebar, detailed reviews, and 1-on-1 voice Q&A)
+- `/stage` — Pitch & Slides Studio (3-minute walkthrough script, 60-second teleprompter with voice recording, full-screen presenter, PDF download)
+
+## Local Development
 
 ```bash
+npm install
+# Add GEMINI_API_KEY=... to .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
